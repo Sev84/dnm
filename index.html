@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Üslü Sayılar Öğrenme Platformu</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for input fields */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-500">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+        <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
+            
+            <!-- Header -->
+            <div class="p-6 sm:p-8 bg-blue-600 dark:bg-blue-700 text-white text-center">
+                <h1 class="text-3xl sm:text-4xl font-bold">Üslü Sayılar Öğrenme Platformu</h1>
+                <p class="mt-2 text-blue-200">Üslü sayıların dünyasını keşfedin!</p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+                <!-- Section 1: Definition -->
+                <section>
+                    <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-4">Üslü Sayı Nedir?</h2>
+                    <p class="text-lg leading-relaxed">
+                        Bir sayının kendisi ile tekrarlı çarpımının kısa şekilde gösterilmesidir. 
+                        <code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1 font-mono">aⁿ</code> ifadesinde <code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1 font-mono">a</code> <strong>taban</strong>, <code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1 font-mono">n</code> ise <strong>üs (veya kuvvet)</strong> olarak adlandırılır. Bu ifade, "a'nın n'inci kuvveti" veya "a üssü n" olarak okunur ve 'n' tane 'a'nın çarpımını temsil eder.
+                    </p>
+                    <div class="mt-4 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        <p class="text-center text-xl font-semibold">Örneğin: <code class="bg-white dark:bg-gray-600 rounded px-2 py-1">5³ = 5 × 5 × 5 = 125</code></p>
+                    </div>
+                </section>
+
+                <!-- Section 2: Interactive Calculator -->
+                <section>
+                    <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-4">İnteraktif Hesaplayıcı</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                        <div class="flex flex-col">
+                            <label for="baseInput" class="mb-1 font-semibold">Taban (a)</label>
+                            <input type="number" id="baseInput" value="2" class="p-3 bg-gray-200 dark:bg-gray-700 border-2 border-transparent focus:border-blue-500 focus:outline-none rounded-lg text-center text-xl">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="exponentInput" class="mb-1 font-semibold">Üs (n)</label>
+                            <input type="number" id="exponentInput" value="3" class="p-3 bg-gray-200 dark:bg-gray-700 border-2 border-transparent focus:border-blue-500 focus:outline-none rounded-lg text-center text-xl">
+                        </div>
+                        <button id="calculateBtn" class="w-full md:w-auto self-end bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 text-xl">Hesapla</button>
+                    </div>
+                    <div id="resultArea" class="mt-6 p-5 bg-blue-50 dark:bg-gray-700 rounded-lg min-h-[80px] text-center flex items-center justify-center">
+                        <p class="text-gray-500 dark:text-gray-400">Sonucu görmek için 'Hesapla' düğmesine tıklayın.</p>
+                    </div>
+                </section>
+
+                <!-- Section 3: Special Cases -->
+                <section>
+                    <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-4">Özel Durumlar ve Kurallar</h2>
+                    <ul class="space-y-3 list-disc list-inside text-lg">
+                        <li>Bir sayının <strong>1. kuvveti</strong> her zaman kendisine eşittir. (<code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1">a¹ = a</code>)</li>
+                        <li>Sıfır hariç bir sayının <strong>0. kuvveti</strong> her zaman 1'e eşittir. (<code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1">a⁰ = 1</code>)</li>
+                        <li><strong>1'in herhangi bir kuvveti</strong> her zaman 1'e eşittir. (<code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1">1ⁿ = 1</code>)</li>
+                        <li>Üs <strong>negatif</strong> ise, sayı ters çevrilir. (<code class="bg-gray-200 dark:bg-gray-700 rounded px-2 py-1">a⁻ⁿ = 1 / aⁿ</code>)</li>
+                    </ul>
+                </section>
+
+                <!-- Section 4: Quiz -->
+                <section>
+                    <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-4">Pratik Yapalım!</h2>
+                    <div class="p-6 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                        <div id="quizQuestion" class="text-2xl font-bold text-center mb-4"></div>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <input type="number" id="quizAnswer" placeholder="Cevabınızı girin..." class="p-3 bg-white dark:bg-gray-600 border-2 border-gray-300 dark:border-gray-500 focus:border-blue-500 focus:outline-none rounded-lg text-center text-xl flex-grow">
+                            <button id="checkAnswerBtn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">Kontrol Et</button>
+                        </div>
+                        <div id="quizFeedback" class="mt-4 text-center text-lg font-semibold h-6"></div>
+                        <div class="text-center mt-4">
+                            <button id="newQuestionBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-5 rounded-lg transition duration-300">Yeni Soru</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 5: Game -->
+                <section>
+                    <h2 class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-4">Oyun Zamanı: Hedefi Vur!</h2>
+                    <div class="p-6 bg-purple-100 dark:bg-gray-700 rounded-lg">
+                        <p class="text-center text-lg mb-4">Verilen taban sayısının doğru üssünü bularak hedef sayıya ulaş!</p>
+                        <div id="gameArea" class="text-center mb-4">
+                            <p class="text-xl">Hedef Sayı: <span id="gameTarget" class="font-bold text-4xl text-purple-700 dark:text-purple-300"></span></p>
+                            <p class="text-xl mt-2">Taban: <span id="gameBase" class="font-bold text-3xl"></span></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                            <label for="gameAnswer" class="text-xl font-semibold"><span id="gameBaseLabel"></span><sup>?</sup></label>
+                            <input type="number" id="gameAnswer" placeholder="Üssü gir" class="p-3 bg-white dark:bg-gray-600 border-2 border-gray-300 dark:border-gray-500 focus:border-purple-500 focus:outline-none rounded-lg text-center text-xl w-32">
+                            <button id="checkGameBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">Vur!</button>
+                        </div>
+                        <div id="gameFeedback" class="mt-4 text-center text-lg font-semibold h-6"></div>
+                        <div class="text-center mt-4">
+                            <button id="newGameBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-5 rounded-lg transition duration-300">Yeni Hedef</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Interactive Calculator Elements ---
+            const baseInput = document.getElementById('baseInput');
+            const exponentInput = document.getElementById('exponentInput');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultArea = document.getElementById('resultArea');
+
+            // --- Quiz Elements ---
+            const quizQuestionEl = document.getElementById('quizQuestion');
+            const quizAnswerEl = document.getElementById('quizAnswer');
+            const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+            const newQuestionBtn = document.getElementById('newQuestionBtn');
+            const quizFeedbackEl = document.getElementById('quizFeedback');
+            let currentQuiz = { base: 0, exponent: 0, answer: 0 };
+
+            // --- Game Elements ---
+            const gameTargetEl = document.getElementById('gameTarget');
+            const gameBaseEl = document.getElementById('gameBase');
+            const gameBaseLabelEl = document.getElementById('gameBaseLabel');
+            const gameAnswerEl = document.getElementById('gameAnswer');
+            const checkGameBtn = document.getElementById('checkGameBtn');
+            const newGameBtn = document.getElementById('newGameBtn');
+            const gameFeedbackEl = document.getElementById('gameFeedback');
+            let currentGame = { base: 0, exponent: 0, target: 0 };
+
+            // --- Calculator Logic ---
+            function calculateAndDisplay() {
+                const base = parseFloat(baseInput.value);
+                const exponent = parseInt(exponentInput.value, 10);
+                if (isNaN(base) || isNaN(exponent)) {
+                    resultArea.innerHTML = `<p class="text-red-500 font-semibold">Lütfen geçerli bir taban ve üs girin.</p>`;
+                    return;
+                }
+                const result = Math.pow(base, exponent);
+                let explanation = '';
+                if (Math.abs(exponent) <= 10 && base != 0 && Math.abs(exponent) > 0) {
+                    let expansion = Array(Math.abs(exponent)).fill(base).join(' × ');
+                    explanation = exponent < 0 ? `1 / (${expansion})` : expansion;
+                } else if (exponent === 0) {
+                    explanation = `${base}⁰, kural gereği 1'e eşittir.`;
+                } else {
+                    explanation = 'Sayılar çok büyük olduğu için açılım gösterilmiyor.';
+                }
+                resultArea.innerHTML = `
+                    <div class="text-center">
+                        <p class="text-lg">Açılım: <code class="text-blue-600 dark:text-blue-400">${explanation}</code></p>
+                        <p class="text-3xl font-bold mt-2">${base}<sup>${exponent}</sup> = <span class="text-green-600 dark:text-green-400">${result.toLocaleString('tr-TR')}</span></p>
+                    </div>`;
+            }
+
+            // --- Quiz Logic ---
+            function generateNewQuestion() {
+                const base = Math.floor(Math.random() * 9) + 2;
+                const exponent = Math.floor(Math.random() * 4) + 2;
+                currentQuiz = { base, exponent, answer: Math.pow(base, exponent) };
+                quizQuestionEl.innerHTML = `Soru: <code class="text-gray-800 dark:text-white">${base}<sup>${exponent}</sup></code> işleminin sonucu kaçtır?`;
+                quizAnswerEl.value = '';
+                quizFeedbackEl.innerHTML = '';
+                quizAnswerEl.focus();
+            }
+
+            function checkAnswer() {
+                const userAnswer = parseInt(quizAnswerEl.value, 10);
+                if (isNaN(userAnswer)) {
+                    quizFeedbackEl.textContent = 'Lütfen bir sayı girin.';
+                    quizFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-yellow-500';
+                    return;
+                }
+                if (userAnswer === currentQuiz.answer) {
+                    quizFeedbackEl.textContent = 'Tebrikler, doğru cevap!';
+                    quizFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-green-500';
+                } else {
+                    quizFeedbackEl.textContent = `Yanlış. Doğru cevap ${currentQuiz.answer} olmalıydı.`;
+                    quizFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-red-500';
+                }
+            }
+
+            // --- Game Logic ---
+            function generateNewGame() {
+                const base = Math.floor(Math.random() * 4) + 2; // 2, 3, 4, 5
+                const exponent = Math.floor(Math.random() * 3) + 2; // 2, 3, 4
+                currentGame = { base, exponent, target: Math.pow(base, exponent) };
+
+                gameTargetEl.textContent = currentGame.target;
+                gameBaseEl.textContent = currentGame.base;
+                gameBaseLabelEl.textContent = currentGame.base;
+                gameAnswerEl.value = '';
+                gameFeedbackEl.innerHTML = '';
+                gameAnswerEl.focus();
+            }
+
+            function checkGameAnswer() {
+                const userAnswer = parseInt(gameAnswerEl.value, 10);
+                if (isNaN(userAnswer)) {
+                    gameFeedbackEl.textContent = 'Lütfen bir üs girin.';
+                    gameFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-yellow-500';
+                    return;
+                }
+                if (userAnswer === currentGame.exponent) {
+                    gameFeedbackEl.textContent = 'Harika! Hedefi vurdun!';
+                    gameFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-green-500';
+                } else {
+                    gameFeedbackEl.textContent = `Iska! Doğru üs ${currentGame.exponent} olmalıydı.`;
+                    gameFeedbackEl.className = 'mt-4 text-center text-lg font-semibold text-red-500';
+                }
+            }
+
+            // --- Event Listeners ---
+            calculateBtn.addEventListener('click', calculateAndDisplay);
+            checkAnswerBtn.addEventListener('click', checkAnswer);
+            newQuestionBtn.addEventListener('click', generateNewQuestion);
+            checkGameBtn.addEventListener('click', checkGameAnswer);
+            newGameBtn.addEventListener('click', generateNewGame);
+
+            // Allow Enter key to submit answers
+            quizAnswerEl.addEventListener('keyup', (e) => e.key === 'Enter' && checkAnswer());
+            gameAnswerEl.addEventListener('keyup', (e) => e.key === 'Enter' && checkGameAnswer());
+            baseInput.addEventListener('keyup', (e) => e.key === 'Enter' && calculateAndDisplay());
+            exponentInput.addEventListener('keyup', (e) => e.key === 'Enter' && calculateAndDisplay());
+
+            // --- Initial State ---
+            generateNewQuestion();
+            generateNewGame();
+            calculateAndDisplay();
+        });
+    </script>
+
+</body>
+</html>
