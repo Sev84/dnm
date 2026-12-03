@@ -278,7 +278,17 @@
       if (video.muted) enableTurkishCaptions();
       reflect();
     });
-    video.addEventListener('play', () => { announce(); reflect(); });
+    const stopAudioAnalysis = () => {
+      const stop = document.querySelector('[data-mic-action="stop"]');
+      if (stop && !stop.disabled) stop.click();
+    };
+    document.addEventListener('click', event => {
+      const control = event.target.closest?.('button,a');
+      if (!control) return;
+      if (control.matches('[data-mic-action="mic"],a[href="#canli-ses"]')) pauseIntro();
+      if (control === practice || control === watch || control === enter) stopAudioAnalysis();
+    }, true);
+    video.addEventListener('play', () => { stopAudioAnalysis(); announce(); reflect(); });
     video.addEventListener('pause', reflect);
     video.addEventListener('ended', () => {
       automaticPlayback = false;

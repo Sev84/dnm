@@ -1,6 +1,6 @@
 /* PİKAS: only the release's named static teaching files are cached. */
 'use strict';
-const RELEASE = "22e9a5b66d29ce506cc2";
+const RELEASE = "4a34627e137c116be2eb";
 const FILES = ["./PIKAS_Model_Serisi.csv","./assets/akustik-dalga.svg","./assets/atolye.css","./assets/giris.js","./assets/laboratuvar.js","./assets/mic.css","./assets/mic.js","./assets/pwa/apple-touch-icon.png","./assets/pwa/icon-192.png","./assets/pwa/icon-512.png","./assets/pwa/install.css","./assets/pwa/install.js","./assets/pwa/maskable-192.png","./assets/pwa/maskable-512.png","./assets/ses-dalgalari.webp","./assets/site.css","./assets/theme.css","./assets/theme.js","./assets/usage.js","./index.html","./manifest.webmanifest","./rehber/pikas-kapak.jpg","./rehber/pikas-kullanim.mp4","./rehber/pikas-kullanim.vtt","./rehber/rehber.css","./rehber/rehber.js","./rehber/ses/01.mp3","./rehber/ses/02.mp3","./rehber/ses/03.mp3","./rehber/ses/04.mp3","./rehber/ses/05.mp3","./rehber/ses/06.mp3","./rehber/ses-kaynagi.txt"];
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'pikas-static|' + BASE.pathname + '|';
