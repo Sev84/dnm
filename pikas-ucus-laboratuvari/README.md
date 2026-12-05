@@ -2,6 +2,12 @@
 
 Bağımsız eğitim prototipi. Kaynak PİKAS Ses Laboratuvarı `06965318c7a92ea05dfe6b3ec228de5edcd739c5` sürümünden ayrı bir dizine kopyalandı. Özgün siteye veya onun sayacına değişiklik yapılmadı. Mevcut video, altyazı, sesli adım rehberi, faz deneyi, mikrofon analizörü ve PWA korunmuştur. Yeni kırmızı / kömür / gri temalar ile normalize RMS telemetri ekranı eklendi.
 
+## Canlı uygulama
+
+**[PİKAS Uçuş Akustiği Laboratuvarı'nı aç](https://sev84.github.io/dnm/pikas-ucus-laboratuvari/)**
+
+Bu GitHub klasörü kaynak kodunu gösterir. Deneyi kullanmak için yukarıdaki GitHub Pages bağlantısını açın.
+
 ## Çalıştırma
 
 Depo kökünde `python -m http.server 8765`, sonra `http://localhost:8765/pikas-ucus-laboratuvari/`. Mikrofon ve kurulabilir uygulama localhost veya HTTPS ister. Tarayıcı otomatik sesli oynatmayı sınırlayabilir; mevcut video sessiz başlar, kullanıcı Sesi aç ile etkinleştirir.
