@@ -4,8 +4,8 @@ Tarih: 5 Aralık 2026. Yayın: https://sev84.github.io/dnm/pikas-ucus-laboratuva
 
 ## Geçen kontroller
 
-- Node.js testleri: 7/7 (4 çekirdek + 3 mock web akışı). Temsili ve kalibrasyonsuz fiziksel şema; sahte kalibrasyon ve yanlış cihaz reddi; sayısal sınırlar; Firebase URL güvenliği; CSV kaynak alanları.
-- Mock Firebase yanıtlarıyla giriş, cihaz yolundan okuma, kalibrasyonsuz etiketleme, 401 izin reddi ve eski kayıt reddi geçti. Bu testler gerçek buluta bağlanmaz.
+- Node.js testleri: 8/8 (4 çekirdek + 4 mock web akışı). Temsili ve kalibrasyonsuz fiziksel şema; sahte kalibrasyon ve yanlış cihaz reddi; sayısal sınırlar; Firebase URL güvenliği; CSV kaynak alanları.
+- Mock Firebase yanıtlarıyla giriş, cihaz yolundan okuma, kalibrasyonsuz etiketleme, 401 izin reddi, eski kayıt reddi ve kaynak/oturum değişiminde seri ayrımı geçti. Bu testler gerçek buluta bağlanmaz.
 - HTML içindeki 23 yerel asset adresi HTTP 200. Tekrarlanan HTML id yok.
 - Canlı Chromium arayüzünde 180° karşı faz → RMS oranı 0,000.
 - Örnek tek ton → görünür baskın frekans 440 Hz; durdurma başarılı. Fiziksel mikrofon testi yapılmadı.

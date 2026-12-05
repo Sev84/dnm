@@ -17,6 +17,8 @@
   if(age < -30000)throw new Error('Cihaz zamanı gelecekte; saat eşleşmesi doğrulanamadı.');
   if(age > 15000){status('Son kayıt güncel değil ('+Math.floor(age/1000)+' saniye). Ekrandaki son değer canlı ölçüm değildir.');$('iot-mode').textContent='Eski kayıt · '+(r.source==='simulation'?'temsili':'kalibrasyonsuz');return;}
   if(identity===lastKey)return;
+  const previous=records[records.length-1];
+  if(previous && (previous.source!==r.source || previous.session_id!==r.session_id || previous.device_uid!==r.device_uid))reset();
   lastKey=identity;records.push({...r});if(records.length>1000)records.shift();
   const sim=r.source==='simulation';
   $('iot-mode').textContent=sim?'Temsili veri · gerçek ölçüm değil':'Fiziksel · kalibrasyonsuz';
