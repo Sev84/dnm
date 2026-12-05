@@ -1,0 +1,5 @@
+[wokwi]
+version = 1
+firmware = '.pio/build/simulation/firmware.bin'
+elf = '.pio/build/simulation/firmware.elf'
+# Copy wokwi/diagram.json to the root as diagram.json when using this VS Code config.

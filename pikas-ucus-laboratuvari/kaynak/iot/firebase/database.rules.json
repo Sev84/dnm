@@ -1,0 +1,127 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('readers').child($uid).child(auth.uid).val() === true)",
+        "latest": {
+          ".write": "auth != null && auth.uid === $uid && root.child('registry').child($uid).child('enabled').val() === true && newData.exists()",
+          ".validate": "newData.hasChildren([\"schemaVersion\", \"device_uid\", \"session_id\", \"seq\", \"timestamp_ms\", \"capture_uptime_ms\", \"source\", \"calibrated\", \"calibration_id\", \"rms_inside\", \"rms_outside\", \"sample_count\", \"sample_rate_hz\", \"paired_window\", \"clipped_inside\", \"clipped_outside\"]) && ((newData.child('source').val() === 'simulation' && newData.child('sample_count').val() === 0 && newData.child('sample_rate_hz').val() === 0 && newData.child('paired_window').val() === false && newData.child('clipped_inside').val() === false && newData.child('clipped_outside').val() === false) || (newData.child('source').val() === 'physical_uncalibrated' && newData.child('sample_count').val() === 2048 && newData.child('sample_rate_hz').val() === 16000 && newData.child('paired_window').val() === true))",
+          "schemaVersion": {
+            ".validate": "newData.val() === 1"
+          },
+          "device_uid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "session_id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+          },
+          "seq": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0"
+          },
+          "timestamp_ms": {
+            ".validate": "newData.isNumber() && newData.val() > 1700000000000 && newData.val() <= now + 1000"
+          },
+          "capture_uptime_ms": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+          },
+          "source": {
+            ".validate": "newData.val() === 'simulation' || newData.val() === 'physical_uncalibrated'"
+          },
+          "calibrated": {
+            ".validate": "newData.val() === false"
+          },
+          "calibration_id": {
+            ".validate": "newData.val() === ''"
+          },
+          "rms_inside": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "rms_outside": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+          },
+          "sample_count": {
+            ".validate": "newData.val() === 0 || newData.val() === 2048"
+          },
+          "sample_rate_hz": {
+            ".validate": "newData.val() === 0 || newData.val() === 16000"
+          },
+          "paired_window": {
+            ".validate": "newData.isBoolean()"
+          },
+          "clipped_inside": {
+            ".validate": "newData.isBoolean()"
+          },
+          "clipped_outside": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "sessions": {
+          "$session": {
+            "samples": {
+              "$seq": {
+                ".write": "auth != null && auth.uid === $uid && root.child('registry').child($uid).child('enabled').val() === true && newData.exists() && !data.exists()",
+                ".validate": "newData.hasChildren([\"schemaVersion\", \"device_uid\", \"session_id\", \"seq\", \"timestamp_ms\", \"capture_uptime_ms\", \"source\", \"calibrated\", \"calibration_id\", \"rms_inside\", \"rms_outside\", \"sample_count\", \"sample_rate_hz\", \"paired_window\", \"clipped_inside\", \"clipped_outside\"]) && ((newData.child('source').val() === 'simulation' && newData.child('sample_count').val() === 0 && newData.child('sample_rate_hz').val() === 0 && newData.child('paired_window').val() === false && newData.child('clipped_inside').val() === false && newData.child('clipped_outside').val() === false) || (newData.child('source').val() === 'physical_uncalibrated' && newData.child('sample_count').val() === 2048 && newData.child('sample_rate_hz').val() === 16000 && newData.child('paired_window').val() === true)) && newData.child('session_id').val() === $session",
+                "schemaVersion": {
+                  ".validate": "newData.val() === 1"
+                },
+                "device_uid": {
+                  ".validate": "newData.isString() && newData.val() === $uid"
+                },
+                "session_id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,64}$/)"
+                },
+                "seq": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 === 0"
+                },
+                "timestamp_ms": {
+                  ".validate": "newData.isNumber() && newData.val() > 1700000000000 && newData.val() <= now + 1000"
+                },
+                "capture_uptime_ms": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+                },
+                "source": {
+                  ".validate": "newData.val() === 'simulation' || newData.val() === 'physical_uncalibrated'"
+                },
+                "calibrated": {
+                  ".validate": "newData.val() === false"
+                },
+                "calibration_id": {
+                  ".validate": "newData.val() === ''"
+                },
+                "rms_inside": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "rms_outside": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "sample_count": {
+                  ".validate": "newData.val() === 0 || newData.val() === 2048"
+                },
+                "sample_rate_hz": {
+                  ".validate": "newData.val() === 0 || newData.val() === 16000"
+                },
+                "paired_window": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "clipped_inside": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "clipped_outside": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

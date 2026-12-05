@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "device_uid": "EXAMPLE_DEVICE_UID",
+  "session_id": "example-not-a-measurement",
+  "seq": 1,
+  "timestamp_ms": 0,
+  "capture_uptime_ms": 2000,
+  "source": "physical_uncalibrated",
+  "calibrated": false,
+  "calibration_id": "",
+  "rms_inside": 0.25,
+  "rms_outside": 0.7,
+  "sample_count": 2048,
+  "sample_rate_hz": 16000,
+  "paired_window": true,
+  "clipped_inside": false,
+  "clipped_outside": false
+}

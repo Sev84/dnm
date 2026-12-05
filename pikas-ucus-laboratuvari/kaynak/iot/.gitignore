@@ -1,0 +1,8 @@
+.pio/
+secrets.h
+**/secrets.h
+*.local.json
+node_modules/
+.firebase/
+*-debug.log
+wokwi.toml

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pikas.local/telemetry-r01.schema.json",
+  "title": "PIKAS R01 telemetry, no SPL",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "device_uid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "capture_uptime_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source": {
+      "enum": [
+        "simulation",
+        "physical_uncalibrated"
+      ]
+    },
+    "calibrated": {
+      "const": false
+    },
+    "calibration_id": {
+      "const": ""
+    },
+    "rms_inside": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rms_outside": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "sample_count": {
+      "type": "integer",
+      "enum": [
+        0,
+        2048
+      ]
+    },
+    "sample_rate_hz": {
+      "type": "integer",
+      "enum": [
+        0,
+        16000
+      ]
+    },
+    "paired_window": {
+      "type": "boolean"
+    },
+    "clipped_inside": {
+      "type": "boolean"
+    },
+    "clipped_outside": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "device_uid",
+    "session_id",
+    "seq",
+    "timestamp_ms",
+    "capture_uptime_ms",
+    "source",
+    "calibrated",
+    "calibration_id",
+    "rms_inside",
+    "rms_outside",
+    "sample_count",
+    "sample_rate_hz",
+    "paired_window",
+    "clipped_inside",
+    "clipped_outside"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "simulation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sample_count": {
+            "const": 0
+          },
+          "sample_rate_hz": {
+            "const": 0
+          },
+          "paired_window": {
+            "const": false
+          },
+          "clipped_inside": {
+            "const": false
+          },
+          "clipped_outside": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sample_count": {
+            "const": 2048
+          },
+          "sample_rate_hz": {
+            "const": 16000
+          },
+          "paired_window": {
+            "const": true
+          }
+        }
+      }
+    }
+  ]
+}
