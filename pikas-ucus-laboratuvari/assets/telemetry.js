@@ -7,7 +7,7 @@
  function status(text){$('iot-status').textContent=text;}
  function clearReadings(){for(const id of ['iot-inside','iot-outside','iot-ratio'])$(id).textContent='—';$('iot-clock').textContent='Henüz örnek yok';$('iot-out-meter').value=0;$('iot-in-meter').value=0;$('iot-out-line').setAttribute('points','');$('iot-in-line').setAttribute('points','');}
  function stop(message='Durduruldu. Son oturum CSV olarak indirilebilir.'){
-  epoch++;clearTimeout(timer);timer=0;controller?.abort();controller=null;auth=null;mode='idle';$('iot-password').value='';$('iot-stop').disabled=true;$('iot-connect-button').disabled=false;$('iot-mode').textContent='Durduruldu';status(message);
+  epoch++;clearTimeout(timer);timer=0;controller?.abort();controller=null;auth=null;mode='idle';$('iot-password').value='';$('iot-stop').disabled=true;$('iot-connect-button').disabled=false;$('iot-mode').textContent=records.length?(records[records.length-1].source==='simulation'?'Temsili · durduruldu':'Kalibrasyonsuz · durduruldu'):'Durduruldu';status(message);
  }
  function reset(){records=[];lastKey='';clearReadings();$('iot-export').disabled=true;}
  function render(r,transport){

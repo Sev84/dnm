@@ -1,6 +1,6 @@
 /* PİKAS: only the release's named static teaching files are cached. */
 'use strict';
-const RELEASE = "3c467b52074ddf8d0409";
+const RELEASE = "eb98b64cee463ca092b1";
 const FILES = ["./PIKAS_Model_Serisi.csv","./assets/akustik-dalga.svg","./assets/atolye.css","./assets/giris.js","./assets/laboratuvar.js","./assets/mic.css","./assets/mic.js","./assets/pwa/apple-touch-icon.png","./assets/pwa/icon-192.png","./assets/pwa/icon-512.png","./assets/pwa/install.css","./assets/pwa/install.js","./assets/pwa/maskable-192.png","./assets/pwa/maskable-512.png","./assets/ses-dalgalari.webp","./assets/site.css","./assets/telemetry-core.js","./assets/telemetry.js","./assets/theme.css","./assets/theme.js","./assets/ucus.css","./assets/usage.js","./index.html","./manifest.webmanifest","./rehber/pikas-kapak.jpg","./rehber/pikas-kullanim.mp4","./rehber/pikas-kullanim.vtt","./rehber/rehber.css","./rehber/rehber.js","./rehber/ses/01.mp3","./rehber/ses/02.mp3","./rehber/ses/03.mp3","./rehber/ses/04.mp3","./rehber/ses/05.mp3","./rehber/ses/06.mp3","./rehber/ses-kaynagi.txt"];
 const BASE = new URL(self.registration.scope);
 const PREFIX = 'pikas-static|' + BASE.pathname + '|';
