@@ -1,0 +1,10 @@
+[data-pikas-install] { appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;padding:.4em .85em;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.6rem;font:inherit;font-weight:600;cursor:pointer; }
+[data-pikas-install][hidden] {display:none!important}
+[data-pikas-install]:focus-visible,.pk-install-help button:focus-visible,.pk-install-help a:focus-visible {outline:3px solid #bc652d;outline-offset:3px}
+.pk-install-help {box-sizing:border-box;width:min(30rem,calc(100vw - 2rem));max-height:80vh;margin:auto;padding:1.3rem 1.4rem;border:1px solid #95918c;border-radius:1rem;color:var(--pk-ink,#26282c);background:var(--pk-paper,#fbfaf8);box-shadow:0 1.2rem 4rem #16181940;font:inherit}
+.pk-install-help::backdrop {background:#10121886}
+.pk-install-help h2 {font:inherit;font-size:1.3rem;font-weight:700;margin:0 0 .8rem;color:inherit}
+.pk-install-help p {font:inherit;color:inherit;line-height:1.55;margin:.6rem 0 1rem}
+.pk-install-help a {color:var(--pk-deep,#873813);text-decoration:underline}
+.pk-install-help button {min-height:44px;border:1px solid currentColor;border-radius:.6rem;font:inherit;font-weight:650;padding:.4em 1em;color:var(--pk-ink,#26282c);background:var(--pk-surface,#fff);cursor:pointer}
+.pk-install-help form {margin:0}

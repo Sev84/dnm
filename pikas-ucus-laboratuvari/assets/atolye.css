@@ -1,0 +1,12 @@
+.hero-actions {display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.mic-entry {color:var(--pk-night-ink); font-weight:600; display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.3em}
+.mic-entry:hover {color:var(--pk-accent)}
+.pikas-mic {margin-block:clamp(24px,4vw,52px); padding:clamp(16px,3vw,32px); background:var(--pk-surface); border:1px solid var(--pk-stroke); border-radius:14px; --mic-muted:var(--pk-muted); --mic-accent:var(--pk-deep); --mic-line:var(--pk-stroke); scroll-margin-top:1.2rem}
+.pikas-mic h2 {font-size:clamp(1.5rem,2.4vw,2.1rem);letter-spacing:-.04em}
+.pikas-mic button[data-mic-action="mic"] {color:#fff;background:var(--pk-deep);border-color:var(--pk-deep)}
+.pikas-mic button:hover:not(:disabled):not([data-mic-action="mic"]) {background:var(--pk-soft)}
+.pikas-mic button:focus-visible {outline-color:var(--pk-deep)}
+.pikas-mic>p {max-width:92ch}
+.pikas-mic .mic-readouts {background:var(--pk-soft);border:1px solid var(--pk-accent-edge);padding:1rem;border-radius:8px}
+.pikas-mic .mic-plot canvas {background:#fafaf8; border-color:var(--pk-stroke)}
+@media (max-width:380px) {.hero-actions {gap:.7rem}.mic-entry {font-size:.90rem}}

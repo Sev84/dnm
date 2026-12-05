@@ -1,0 +1,10 @@
+{
+  "name": "pikas-usage-function",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {"node": "22"},
+  "scripts": {"test": "node --test test/usage.test.js"},
+  "dependencies": {"firebase-admin": "14.5.1", "firebase-functions": "7.4.0"}
+}

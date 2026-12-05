@@ -1,0 +1,84 @@
+WEBVTT
+
+00:00:00.210 --> 00:00:03.610
+Bu grafikte iki sanal ses dalgasını
+görüyorsunuz.
+
+00:00:03.610 --> 00:00:06.210
+Mavi ve turuncu çizgiler dalgaları,
+
+00:00:06.210 --> 00:00:10.569
+düz yeşil çizgi ise her anda bu iki
+dalganın toplamını gösterir.
+
+00:00:11.160 --> 00:00:12.850
+Sıfır dereceye dokunun.
+
+00:00:12.850 --> 00:00:15.760
+İki dalganın tepeleri aynı anda yükseliyor.
+
+00:00:15.760 --> 00:00:19.850
+Yeşil çizginin etkin değeri, tek dalganın
+iki katı.
+
+00:00:19.850 --> 00:00:21.698
+Ekrandaki oran iki.
+
+00:00:22.260 --> 00:00:24.310
+Şimdi doksan dereceye dokunun.
+
+00:00:24.310 --> 00:00:26.830
+İkinci dalga çeyrek dönem kayıyor.
+
+00:00:26.830 --> 00:00:28.980
+Yeşil çizginin etkin değeri,
+
+00:00:28.980 --> 00:00:32.687
+tek dalganın yaklaşık 1,414 katı.
+
+00:00:33.260 --> 00:00:35.230
+Yüz seksen dereceye dokunun.
+
+00:00:35.230 --> 00:00:37.890
+Bir dalga tepedeyken diğeri çukurda.
+
+00:00:37.890 --> 00:00:40.990
+Eşit büyüklükteki bu iki değer
+toplandığında,
+
+00:00:40.990 --> 00:00:44.186
+yeşil çizgi ideal modelde sıfırda kalır.
+
+00:00:44.760 --> 00:00:47.420
+Faz sürgüsünü yüz seksen dereceden sola,
+
+00:00:47.420 --> 00:00:49.600
+yüz yirmi dereceye sürükleyin.
+
+00:00:49.600 --> 00:00:51.100
+Şimdi oran bir.
+
+00:00:51.100 --> 00:00:53.990
+Toplamın etkin değeri tek dalganınkiyle
+aynı,
+
+00:00:53.990 --> 00:00:56.646
+ama tepeleri farklı anlarda oluşuyor.
+
+00:00:57.210 --> 00:01:00.650
+Aşağı kaydırıp tablodaki oranları
+karşılaştırın.
+
+00:01:00.650 --> 00:01:04.420
+İlk indirme düğmesi üç sabit koşulun
+verisini verir.
+
+00:01:04.420 --> 00:01:07.120
+Yüz yirmi derecedeki değerleri almak için,
+
+00:01:07.120 --> 00:01:10.360
+seçili fazın serisini indir düğmesine
+dokunun.
+
+00:01:10.360 --> 00:01:13.103
+İnen tablo sayısal modelin verisidir.

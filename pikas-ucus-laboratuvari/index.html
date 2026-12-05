@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17191d">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Faz farkını deneyin, mikrofonunuzdan gelen sesin dalga biçimini ve frekanslarını inceleyin.">
+  <title>PİKAS Uçuş Akustiği Laboratuvarı</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="rehber/rehber.css">
+  <link rel="stylesheet" href="assets/mic.css">
+  <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/atolye.css">
+  <link rel="stylesheet" href="assets/ucus.css">
+  <script src="assets/theme.js"></script>
+  <script defer src="assets/laboratuvar.js"></script>
+  <script defer src="rehber/rehber.js"></script>
+  <script defer src="assets/giris.js"></script>
+  <script defer src="assets/mic.js"></script>
+  <script defer src="assets/usage.js"></script>
+  <script defer src="assets/telemetry-core.js"></script>
+  <script defer src="assets/telemetry.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/pwa/icon-192.png">
+<link rel="stylesheet" href="./assets/pwa/install.css">
+<script defer src="./assets/pwa/install.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#laboratuvar">Deneye geç</a>
+  <main>
+  <div class="mast" id="ust">
+    <header class="mast-nav">
+      <nav class="wrap nav-inner" aria-label="Ana menü">
+        <a class="brand" href="#ust" aria-label="PİKAS ana sayfa"><span class="soundmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>PİKAS</b><span class="brand-sub">Uçuş Akustiği</span></a>
+        <div class="nav-links"><a href="#laboratuvar">Faz deneyi</a><a href="#canli-ses">Canlı ses</a><a href="#iot-laboratuvar">IoT laboratuvarı</a><a href="#katilim">Katılım</a></div>
+        <label class="pikas-theme" for="pikasTheme">
+  <span class="pikas-theme__caption">Tema</span>
+  <span class="pikas-theme__field">
+    <select id="pikasTheme" aria-label="Renk teması" data-pikas-theme-picker>
+      <option value="kirmizi" selected>Kırmızı • Füme</option>
+      <option value="komur">Kömür • Kırmızı</option>
+      <option value="gri">Gri • Kırmızı</option>
+    </select>
+  </span>
+</label>
+
+      </nav>
+    </header>
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">PİKAS / UÇUŞ AKUSTİĞİ ATÖLYESİ</p><h1 id="page-title">Sesi keşfet.<br><em>Veriyi izle.</em></h1>
+        <p>Faz deneyinden bağlantılı prototipe: ses dalgalarını inceleyin, kulaklık düzeneğinin iki kanalını karşılaştırın. Öğrenciler için deney ve tasarım ortamı.</p>
+        <div class="hero-actions"><button class="cta" type="button" id="goLab"><span class="play-mark" aria-hidden="true"></span>Deneye başla</button><a class="mic-entry" href="#canli-ses">Canlı sesi incele</a></div>
+      </div>
+      <section class="tutorial-player" aria-labelledby="video-title">
+        <div class="video-stage">
+          <video id="welcomeVideo" muted autoplay controls playsinline preload="metadata" poster="rehber/pikas-kapak.jpg" aria-label="Türkçe PİKAS kullanım videosu">
+            <source src="rehber/pikas-kullanim.mp4" type="video/mp4">
+            <track src="rehber/pikas-kullanim.vtt" srclang="tr" kind="captions" label="Türkçe" default>
+          </video>
+        </div>
+        <div class="video-panel">
+          <div><h2 id="video-title">Faz deneyi rehberi</h2><p>Türkçe anlatım ve altyazı</p></div>
+          <div class="player-time"><div class="audio-strip" aria-hidden="true"><i style="--h:31px"></i><i style="--h:25px"></i><i style="--h:21px"></i><i style="--h:18px"></i><i style="--h:29px"></i><i style="--h:36px"></i><i style="--h:22px"></i><i style="--h:32px"></i><i style="--h:27px"></i><i style="--h:26px"></i><i style="--h:28px"></i><i style="--h:32px"></i><i style="--h:26px"></i><i style="--h:33px"></i><i style="--h:27px"></i><i style="--h:28px"></i><i style="--h:35px"></i><i style="--h:26px"></i><i style="--h:35px"></i><i style="--h:26px"></i><i style="--h:29px"></i><i style="--h:17px"></i><i style="--h:35px"></i><i style="--h:33px"></i><i style="--h:22px"></i><i style="--h:37px"></i><i style="--h:33px"></i><i style="--h:33px"></i><i style="--h:18px"></i><i style="--h:22px"></i><i style="--h:22px"></i><i style="--h:41px"></i><i style="--h:32px"></i><i style="--h:27px"></i><i style="--h:26px"></i><i style="--h:28px"></i><i style="--h:24px"></i><i style="--h:29px"></i><i style="--h:30px"></i><i style="--h:19px"></i><i style="--h:33px"></i><i style="--h:32px"></i><i style="--h:32px"></i><i style="--h:23px"></i><i style="--h:35px"></i><i style="--h:25px"></i><i style="--h:32px"></i><i style="--h:17px"></i></div><progress id="videoProgress" value="0" max="73.5" aria-label="Video ilerlemesi"></progress><span id="videoClock">0:00 / 1:14</span></div>
+          <div class="media-tools">
+            <button type="button" id="guideSound"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 8a5.5 5.5 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span><span data-label>Sesi aç</span></button>
+            <button type="button" id="guidePlay"><span class="button-dot" aria-hidden="true"></span><span data-label>Oynat</span></button>
+            <button type="button" id="guideExpand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></span><span data-label>Büyüt</span></button>
+          </div>
+          <p id="videoStatus" class="video-status" role="status" hidden></p>
+        </div>
+      </section>
+    </section>
+  </div>
+  <div class="work-area wrap">
+    <section class="experiment" id="laboratuvar" aria-labelledby="experimentTitle">
+      <h2 class="section-title" id="experimentTitle" tabindex="-1">Faz deneyi</h2>
+      <div class="lab-panel">
+        <div class="grid">
+          <div class="ctrl">
+            <h3 id="sec1">Faz farkı <output id="degree" for="phase">0°</output></h3>
+            <label for="phase">İkinci dalganın birinciye göre fazı</label>
+            <input id="phase" type="range" min="0" max="360" step="1" value="0">
+            <div class="buttons presets" id="presets"><button type="button" data-deg="0">Aynı faz · 0°</button><button type="button" data-deg="90">Çeyrek tur · 90°</button><button type="button" data-deg="180">Karşı faz · 180°</button></div>
+          </div>
+          <div class="stats"><small>Toplam RMS / tek dalga RMS</small><div class="value" id="ratio" aria-live="polite">2,000</div><small id="phaseNote">Cebirsel denetim 2,000</small></div>
+        </div>
+        <div class="chart-frame"><canvas id="chart" role="img" aria-label="Bağıl genliğin normalize zamana göre grafiği. Seçili fazın sonucu karşılaştırma tablosunda yer alır."></canvas></div>
+        <div class="legend"><span style="--line:#246e9d">Birinci dalga</span><span style="--line:#b26b12">İkinci dalga</span><span style="--line:#087264">Toplam</span></div>
+        <p class="chart-note">Üst üste gelen çizgiler aynı genlik değerini gösterir.</p>
+      </div>
+    </section>
+    <section id="karsilastirma" aria-labelledby="sec2">
+      <h2 class="section-title" id="sec2">Kontrol ve karşılaştırma</h2>
+      <div class="results-panel">
+        <div class="tablewrap"><table><thead><tr><th scope="col">Koşul</th><th scope="col">Faz farkı</th><th scope="col">Tek dalgaya göre RMS</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="buttons downloads"><a class="export" id="records" href="PIKAS_Model_Serisi.csv" download>Raporun model serisini indir (CSV)</a><button type="button" id="current">Seçili fazın serisini indir (CSV)</button></div>
+        <details><summary>Hesabı nasıl doğrularım?</summary><p>Bir periyot için t/T = k/360 alınır (k = 0…359). Birinci dalga sin(2πt/T), ikinci dalga sin(2πt/T + φ) olarak hesaplanır. Her sütun için RMS = √(Σx²/N). Toplamın RMS değerini tek dalganın RMS değerine bölün. Bağımsız cebirsel denetim aynı oranı 2|cos(φ/2)| olarak verir. Trigonometrik fonksiyonlarda açı radyandır.</p><p>CSV, alanları virgülle ayırır ve ondalık nokta kullanır. “tek” tek dalgayı, “ayni_toplam” ve “karsi_toplam” iki dalganın toplamını verir. Rapor CSV’sinin 360 satırı bir periyodun örnekleridir. Seçili faz CSV’si kaydırıcının gösterdiği açıya göre değişir.</p></details>
+      </div>
+    </section>
+<section class="pikas-mic" id="canli-ses" data-pikas-mic aria-labelledby="pikas-mic-title">
+  <h2 id="pikas-mic-title">Sesin frekansını incele</h2>
+  <p>Bir nota çalın veya mikrofonsuz denemek için örnek tonlardan birini seçin. Dalga biçimi sesin zaman içindeki değişimini, spektrum ise hangi frekansların belirgin olduğunu gösterir.</p>
+  <div class="mic-controls" role="group" aria-label="Ses kaynağı ve denetimler">
+    <button type="button" data-mic-action="mic">Mikrofonu başlat</button>
+    <button type="button" data-mic-action="single">Tek ton · 440 Hz</button>
+    <button type="button" data-mic-action="dual">Çift ton · 440 ve 660 Hz</button>
+    <button type="button" data-mic-action="stop" disabled>Durdur</button>
+  </div>
+  <p data-mic-status role="status">Mikrofon kapalı. Canlı analiz yalnızca sen başlattığında çalışır.</p>
+  <div class="mic-readouts">
+    <div><span>Kaynak</span><strong data-mic-source>Seçilmedi</strong></div>
+    <div><span>En belirgin frekans</span><strong data-mic-peak>—</strong></div>
+    <div><span>İkinci frekans</span><strong data-mic-second>—</strong></div>
+  </div>
+  <figure class="mic-plot">
+    <figcaption>Dalga biçimi</figcaption>
+    <canvas data-mic-wave role="img" aria-label="Zamana göre bağıl ses genliği; yatay eksen milisaniye, düşey eksen −1 ile +1 arası genlik."></canvas>
+  </figure>
+  <figure class="mic-plot">
+    <figcaption>Frekans spektrumu</figcaption>
+    <canvas data-mic-spectrum role="img" aria-label="Frekansa göre sinyal düzeyi; yatay eksen logaritmik hertz, düşey eksen dijital tam ölçeğe göre desibel."></canvas>
+  </figure>
+  <p data-mic-metrics>Seçilen kaynağın örnekleme hızı ve FFT çözünürlüğü burada görünür.</p>
+  <p class="mic-note">İki tepe tek bir sesin harmonikleri olabilir. Frekans tepelerinden ses kaynağının kimliği belirlenemez. Mikrofon sesi cihazda anlık işlenir. Ses kaydı oluşturulmaz.</p>
+</section>
+
+    <section id="iot-laboratuvar" class="iot-lab" aria-labelledby="iot-title">
+      <div class="iot-heading"><div><p class="eyebrow">BAĞLANTILI DENEY / R01</p><h2 class="section-title" id="iot-title">Kulaklık deney istasyonu</h2></div><span id="iot-mode" class="mode-badge">Veri bekleniyor</span></div>
+      <p>ESP32 → Wi-Fi → Firebase → bu ekran. Önce temsili veriyle akışı deneyin; sonra yetkili hesabınızla düzeneğinizi bağlayın. Bu sürüm bir eğitim prototipidir.</p>
+      <div class="iot-toolbar"><button type="button" id="iot-demo">Temsili deneyi başlat</button><button type="button" id="iot-stop" disabled>Durdur / çıkış yap</button><button type="button" id="iot-export" disabled>Oturumu CSV indir</button></div>
+      <p id="iot-status" role="status">Bulut henüz yapılandırılmadı. Temsili deney internetsiz çalışır; gerçek ölçüm değildir.</p>
+      <div class="iot-readings"><div><span>Dış kanal · normalize RMS</span><strong id="iot-outside">—</strong><meter id="iot-out-meter" min="0" max="1" value="0" aria-label="Dış kanal normalize RMS"></meter></div><div><span>İç kanal · normalize RMS</span><strong id="iot-inside">—</strong><meter id="iot-in-meter" min="0" max="1" value="0" aria-label="İç kanal normalize RMS"></meter></div><div><span>İç / dış · boyutsuz oran</span><strong id="iot-ratio">—</strong><small id="iot-clock">Henüz örnek yok</small></div></div>
+      <div class="telemetry-plot"><svg id="iot-chart" viewBox="0 0 820 230" role="img" aria-labelledby="iot-chart-title iot-chart-desc"><title id="iot-chart-title">İki kanalın normalize RMS kaydı</title><desc id="iot-chart-desc">Veri bekleniyor. Düşey eksen 0–1 normalize RMS; yatay eksen oturumda alınan son 40 kaydın sırasıdır.</desc><path d="M55 20V190H795" fill="none" stroke="#555"/><path d="M55 20H795M55 105H795" fill="none" stroke="#ddd" stroke-dasharray="4 5"/><g fill="#42454b" font-size="12"><text x="20" y="25">1,0</text><text x="20" y="110">0,5</text><text x="20" y="195">0,0</text><text x="55" y="222">Alınan kayıt sırası · son 40 kayıt</text></g><polyline id="iot-out-line" fill="none" stroke="#b42332" stroke-width="3"/><polyline id="iot-in-line" fill="none" stroke="#303946" stroke-width="3" stroke-dasharray="7 4"/></svg><div class="iot-legend"><span>Düz kırmızı: dış kanal</span><span>Kesikli füme: iç kanal</span></div></div>
+      <p class="iot-limit"><b>Bu değerler neyi göstermez?</b> Normalize RMS, dB SPL değildir. Mikrofon eşleştirme ve akustik kalibrasyon olmadan oran, ses yalıtımı veya işitme güvenliği sonucu vermez. Wokwi ve yerel demo yalnızca veri akışını taklit eder; malzemenin akustik simülasyonu değildir. Hata çubuğu ve deney tekrarı iddiası yoktur.</p>
+      <details class="iot-connect"><summary>Gerçek düzeneği Firebase ile bağla</summary>
+        <p>Yönetici önce Firebase Authentication / Email-Password ve Realtime Database kurallarını etkinleştirir. Cihaz hesabı ile izleyici hesabı ayrıdır; <code>readers/cihazUid/izleyiciUid: true</code> yetkisi gerekir. Parola ve oturum anahtarı yalnız bu sekmenin belleğinde tutulur.</p>
+        <form id="iot-connect-form"><label>Firebase Web API anahtarı<input id="iot-api-key" required autocomplete="off" placeholder="Proje ayarlarından Web API Key"></label><label>Realtime Database URL<input id="iot-db-url" type="url" required placeholder="https://proje-default-rtdb.europe-west1.firebasedatabase.app"></label><label>Cihaz UID<input id="iot-device" required autocomplete="off" placeholder="Cihazın Firebase Auth UID değeri"></label><label>İzleyici e-posta adresi<input id="iot-email" type="email" required autocomplete="username"></label><label>İzleyici parolası<input id="iot-password" type="password" required autocomplete="current-password"></label><button type="submit" id="iot-connect-button">Bağlan ve veriyi oku</button></form>
+        <p>Kullanılan yol: <code>/devices/{deviceUid}/latest</code>. Bu sayfa buluta ölçüm veya ses kaydı yazmaz. Oturum en çok 55 dakika sürer; sonra yeniden giriş gerekir. Kaynak: <a href="https://firebase.google.com/docs/database/rest/auth" target="_blank" rel="noopener">Firebase REST doğrulaması</a>.</p>
+      </details>
+      <div class="iot-checks"><h3>Deney kontrol listesi</h3><ul><li>Önce açık düzenek kontrolü: aynı ses kaynağı, uzaklık, frekans, seviye ve mikrofon konumu.</li><li>Katmanları tek tek değiştirin; malzeme, kalınlık, kütle ve sızdırmazlığı kaydedin.</li><li>Fiziksel düzenekte iki kanal eşzamanlıdır; kalibrasyon ve tekrar planını ayrıca kaydedin.</li><li>Temsili kayıtları raporda fiziksel ölçümle birleştirmeyin. İnsan kulağında yüksek ses deneyi yapmayın.</li></ul></div>
+    </section>
+<section class="usage-inventory" id="katilim" data-usage-inventory data-usage-endpoint="" aria-labelledby="usage-title">
+  <h2 id="usage-title">Laboratuvar kullanımı</h2>
+  <dl>
+    <div><dt>Ziyaret oturumu</dt><dd data-usage-visits>—</dd></div>
+    <div><dt>Deneme yapan oturum</dt><dd data-usage-experiments>—</dd></div>
+    <div><dt>Deneyenlerin oranı</dt><dd data-usage-share>—</dd></div>
+  </dl>
+  <p>Bir sekme oturumu bir kez sayılır. Fazı değiştirme, ses analizi veya IoT kaydı alma o oturumun ilk denemesi olarak kaydedilir. Bu değerler tekil kişi sayısı değildir.</p>
+  <p>Bu sürümde sayaç yalnız bu tarayıcıda tutulur; herhangi bir sunucuya ziyaret bilgisi gönderilmez. Farklı cihazlar birleştirilmez. Merkezi envanter bağlantısı henüz kurulmamıştır.</p>
+  <p data-usage-status role="status" aria-live="polite">Kullanım sayıları yükleniyor…</p>
+</section>
+
+    <footer><p><b>Akif İnan AİHL · PİKAS Uçuş Akustiği</b><br>Faz deneyi ideal dalgaları hesaplar. Canlı ses bölümü, mikrofon sinyalindeki frekansları gösterir.</p><button type="button" data-pikas-install hidden>Uygulamayı yükle</button><a href="rehber/ses-kaynagi.txt">Seslendirme kaynağı</a><p class="variant-note">Bağımsız öğrenci araştırma prototipi. Uçuş donanımı veya sertifikalı işitme koruyucusu değildir. <a href="../pikas-ses-laboratuvari/">Özgün PİKAS Ses Laboratuvarı</a> aynı adreste korunur.</p></footer>
+  </div>
+  </main>
+  <aside class="help-dock" aria-label="Kullanım yardımı">
+    <div id="helpMenu" hidden aria-labelledby="help-title"><div class="help-heading"><h2 id="help-title">Nasıl kullanılır?</h2><button type="button" id="helpClose" aria-label="Yardımı kapat">×</button></div><button id="helpWatch" type="button">Kullanım videosunu izle</button><button id="helpPractice" type="button">Ekranda adım adım dene</button><button type="button" data-pikas-install hidden>Telefona yükle</button></div>
+    <button type="button" id="helpToggle" aria-controls="helpMenu" aria-expanded="false"><span class="help-icon" aria-hidden="true">?</span>Nasıl kullanılır?</button>
+  </aside>
+</body>
+</html>
