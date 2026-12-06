@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="./site.css">
   <script src="./chart.umd.js"></script>
   <style>
+    #introModal {
+      background-image: radial-gradient(ellipse at 24% 64%, rgba(133, 29, 51, .30), transparent 58%),
+                        radial-gradient(ellipse at 85% 10%, rgba(45, 86, 138, .25), transparent 52%);
+    }
     .intro-dialog {
       max-height: calc(100vh - 2rem);
       max-height: calc(100dvh - 2rem);
@@ -161,8 +165,11 @@
       </div>
 
       <div id="introTutorialPanel" hidden>
-        <video id="introTutorialVideo" aria-label="PİKAS R18 fare ile anlatımlı Türkçe kullanım videosu" controls playsinline preload="none" poster="./rehber-onizleme.jpg" src="./pikas-r18-kullanim-rehberi.mp4"></video>
-        <p class="px-5 py-4 text-xs text-zinc-300">Fare imlecini izleyin. Videoda Wokwi devresini başlatma, devre dosyalarını açma ve CSV indirme adımları gösterilir.</p>
+        <video id="introTutorialVideo" aria-label="PİKAS R18 fare ile anlatımlı Türkçe kullanım videosu" controls playsinline muted preload="metadata" poster="./rehber-onizleme.jpg" src="./pikas-r18-kullanim-rehberi.mp4"></video>
+        <div class="px-5 py-3 flex flex-wrap items-center gap-3">
+          <button type="button" id="btnTutorialSound" class="intro-video-choice" aria-pressed="false">Sesi aç</button>
+          <p class="text-xs text-zinc-300">Türkçe anlatım ve hafif uçuş atmosferi. İmleci izleyerek adımları takip edin.</p>
+        </div>
       </div>
 
       <section id="introModelPanel" aria-label="Etkileşimli kask modeli" hidden>
@@ -223,7 +230,8 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btnReopenIntro" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-md shadow-red-900/40 transition">▶ Sesli Video Rehberi</button>
         <button type="button" id="btnOpenHelmet" class="bg-white/10 border border-white/15 text-white text-xs px-3 py-2 rounded-lg hover:bg-white/20">3B Kask ve R17 Pafta</button>
-        <span class="bg-white/10 border border-red-500/40 text-red-300 text-xs px-3 py-2 rounded-lg">Wokwi + Firebase</span>
+        <button type="button" id="btnTopPhone" class="intro-video-choice">Telefon sensörleri</button>
+        <a class="intro-video-choice" href="../pikas-ucus-laboratuvari/#iot-laboratuvar">Firebase IoT ↗</a>
       </div>
     </div>
   </header>
@@ -242,6 +250,7 @@
       <button type="button" id="tabBtnPhase" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-white/15 text-zinc-300 hover:bg-white/10 transition">2. Faz Girişimi &amp; Canlı Ses</button>
       <button type="button" id="tabBtnExp" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-white/15 text-zinc-300 hover:bg-white/10 transition">3. Deney Verileri &amp; 3 Tekrarlı Kayıt</button>
       <button type="button" id="tabBtnWokwi" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-white/15 text-zinc-300 hover:bg-white/10 transition">4. Wokwi ESP32 &amp; Firebase</button>
+      <button type="button" id="tabBtnPhone" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-white/15 text-zinc-300 hover:bg-white/10 transition">5. Telefon Sensörleri ve Hava</button>
     </div>
   </nav>
 
@@ -704,6 +713,53 @@
       </div>
     </section>
 
+    <section id="panelPhone" class="hidden space-y-6">
+      <article class="glass-card rounded-xl p-5 space-y-4">
+        <h2 class="text-xl font-bold text-white">Telefon sensörleri ve hava</h2>
+        <p class="text-sm text-zinc-300">ESP32 bağlamadan telefonun konumunu, mikrofon sinyalini ve hareketini inceleyin. Her sensör ayrı açılır.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="glass-card rounded-xl p-4 space-y-2">
+            <h3 class="font-bold text-white">Mikrofon · göreli sinyal düzeyi</h3>
+            <p id="phone-mic-level" class="text-xl font-bold text-red-300">—</p>
+            <button type="button" id="phone-mic" disabled class="intro-video-choice">Mikrofonu aç</button>
+            <p class="text-xs text-zinc-300">dBFS, dijital sinyalin tam ölçeğe göre düzeyidir. Ortamın kalibre edilmiş dB SPL ölçümü değildir. Ses kaydedilmez veya gönderilmez.</p>
+            <p id="phone-mic-status" role="status" class="text-xs text-zinc-400"></p>
+          </div>
+          <div class="glass-card rounded-xl p-4 space-y-2">
+            <h3 class="font-bold text-white">Hareket · toplam ivme</h3>
+            <p id="phone-motion-level" class="text-xl font-bold text-red-300">—</p>
+            <button type="button" id="phone-motion" disabled class="intro-video-choice">Hareketi izle</button>
+            <p class="text-xs text-zinc-300">Telefonu elinizde yavaşça hareket ettirin. Durağan cihazda yerçekimi de hesaba katılır.</p>
+            <p id="phone-motion-status" role="status" class="text-xs text-zinc-400"></p>
+          </div>
+        </div>
+      </article>
+
+      <article class="glass-card rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap gap-3 items-center justify-between">
+          <h3 class="font-bold text-white">Konum, irtifa ve bölgesel hava</h3>
+          <button type="button" id="phone-gps" disabled class="intro-video-choice bg-red-600">Konumu aç</button>
+        </div>
+        <p class="text-xs text-zinc-300">Hava tahmini için Open-Meteo’ya yaklaşık konum gönderilir. Konum, ses ve hareket Firebase’e yazılmaz.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Hava ve sıcaklık</p><strong id="phone-weather">—</strong></div>
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Yüzey basıncı · model</p><strong id="phone-pressure">—</strong></div>
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Deniz seviyesi basıncı · model</p><strong id="phone-sea-pressure">—</strong></div>
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Rüzgâr hızı · 10 m</p><strong id="phone-wind">—</strong></div>
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Rüzgâr hamlesi · 10 m</p><strong id="phone-gust">—</strong></div>
+          <div class="glass-card rounded-lg p-3"><p class="text-xs text-zinc-400">Arazi rakımı · model</p><strong id="phone-terrain">—</strong></div>
+        </div>
+        <p id="phone-weather-status" role="status" class="text-xs text-zinc-400">Konum izleme kapalı.</p>
+        <div class="flex flex-wrap gap-4 items-center border-t border-white/10 pt-3">
+          <div><p class="text-xs text-zinc-400">Telefonun bildirdiği irtifa</p><strong id="phone-altitude">—</strong></div>
+          <label class="text-sm text-zinc-300" for="phone-threshold">İrtifa eşiği (m)</label>
+          <input type="number" id="phone-threshold" class="rounded border border-white/15 bg-black px-2 py-1 text-white" min="-500" max="20000" step="1" value="500">
+        </div>
+        <p id="phone-altitude-status" role="status" class="text-sm text-zinc-300">İrtifa için konum izlemeyi başlatın.</p>
+        <p class="text-xs text-zinc-400">İrtifa bilgisi cihaz desteğine bağlıdır. Arazi rakımı ve hava verisi model tahminidir. Kaynak: <a class="underline" href="https://open-meteo.com/en/docs" rel="noopener noreferrer" target="_blank">Open-Meteo</a>.</p>
+      </article>
+    </section>
+
   </main>
 
   <footer class="bg-[#0D1017] border-t border-white/10 py-3 mt-8">
@@ -919,8 +975,22 @@
     if (e.key === "Escape" && !introModal.classList.contains("hidden")) closeIntroModal();
   });
 
-  // Start animated intro stage on load
-  drawIntroFrame();
+  const tutorialSound = document.getElementById("btnTutorialSound");
+  function updateSoundButton() {
+    tutorialSound.textContent = tutorialVideo.muted ? "Sesi aç" : "Sesi kapat";
+    tutorialSound.setAttribute("aria-pressed", String(!tutorialVideo.muted));
+  }
+  tutorialVideo.addEventListener("volumechange", updateSoundButton);
+  tutorialSound.addEventListener("click", () => {
+    tutorialVideo.muted = !tutorialVideo.muted;
+    updateSoundButton();
+    if (!tutorialVideo.muted && tutorialVideo.paused) tutorialVideo.play().catch(() => {});
+  });
+
+  showIntroSection("tutorial");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) {
+    tutorialVideo.play().catch(() => {});
+  }
 
   // -------------------------------------------------------------------------
   // 1. GROUNDED DATA & MIKI (1990) + 1D TMM COMPLEX ARITHMETIC ENGINE
@@ -986,8 +1056,20 @@
     { btn: "tabBtnPhase", panel: "panelPhase" },
     { btn: "tabBtnExp", panel: "panelExp" },
     { btn: "tabBtnWokwi", panel: "panelWokwi" },
+    { btn: "tabBtnPhone", panel: "panelPhone" },
   ];
+  let phoneSensors;
+  let phoneSensorsPromise;
   function switchTab(activeBtnId) {
+    if (activeBtnId === "tabBtnPhone") {
+      phoneSensorsPromise ??= import("./telefon-sensorleri.js").then((module) => { phoneSensors = module; });
+      phoneSensorsPromise.catch(() => {
+        phoneSensorsPromise = null;
+        document.getElementById("phone-weather-status").textContent = "Telefon modülü yüklenemedi. Sekmeyi yeniden açın.";
+      });
+    } else if (phoneSensors) {
+      phoneSensors.stopPhoneSensors();
+    }
     tabs.forEach(t => {
       document.getElementById(t.btn).classList.toggle("active", t.btn === activeBtnId);
       document.getElementById(t.panel).classList.toggle("hidden", t.btn !== activeBtnId);
@@ -1396,6 +1478,11 @@
         }
       }
     } catch (e) { st.textContent = "Seri port seçilmedi."; }
+  });
+
+  document.getElementById("btnTopPhone").addEventListener("click", () => {
+    switchTab("tabBtnPhone");
+    document.getElementById("panelPhone").scrollIntoView();
   });
 
   // Initial renders
