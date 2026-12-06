@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "author": "PIKAS R18 (PIKAS_IoT_R01 uzerine gelistirildi: Darbe + Akustik + Terletmeyen + Firebase)",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 45,
+      "left": 50,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "outside",
+      "top": 40,
+      "left": -160,
+      "attrs": {
+        "value": "700"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "inside",
+      "top": 200,
+      "left": -160,
+      "attrs": {
+        "value": "250"
+      }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -110,
+      "left": 20,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu1",
+      "top": -100,
+      "left": 255,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": 45,
+      "left": 300,
+      "attrs": {
+        "temperature": "31.5",
+        "humidity": "58"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_cloud",
+      "top": 230,
+      "left": 230,
+      "attrs": {
+        "color": "green",
+        "label": "Bulut_R01"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_sweat",
+      "top": 230,
+      "left": 295,
+      "attrs": {
+        "color": "yellow",
+        "label": "Terleme"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_impact",
+      "top": 230,
+      "left": 360,
+      "attrs": {
+        "color": "red",
+        "label": "Darbe"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 285,
+      "left": 220,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 285,
+      "left": 285,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 285,
+      "left": 350,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 265,
+      "left": -55,
+      "attrs": {
+        "volume": "0.2"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_rst",
+      "top": 275,
+      "left": 75,
+      "attrs": {
+        "color": "blue"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_oled",
+      "top": -145,
+      "left": 10,
+      "attrs": {
+        "text": "OLED 128x64 (I2C 21/22)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_imu",
+      "top": -140,
+      "left": 245,
+      "attrs": {
+        "text": "MPU6050 (Darbe >=2.8g)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_esp",
+      "top": 18,
+      "left": 55,
+      "attrs": {
+        "text": "ESP32 (Ana Kontrol)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label1",
+      "top": 5,
+      "left": -185,
+      "attrs": {
+        "text": "DIS MIKROFON (GPIO34)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "label2",
+      "top": 165,
+      "left": -185,
+      "attrs": {
+        "text": "IC MIKROFON (GPIO35)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_dht",
+      "top": 10,
+      "left": 280,
+      "attrs": {
+        "text": "DHT22 (T>=33C / %70)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_leds",
+      "top": 195,
+      "left": 225,
+      "attrs": {
+        "text": "LED: Bulut | Terleme | Darbe"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_bz",
+      "top": 345,
+      "left": -75,
+      "attrs": {
+        "text": "BUZZER (GPIO27)"
+      }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lbl_btn",
+      "top": 345,
+      "left": 55,
+      "attrs": {
+        "text": "RESET BUTONU (GPIO4)"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "outside:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "outside:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "outside:SIG",
+      "esp:D34",
+      "green",
+      []
+    ],
+    [
+      "inside:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "inside:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "inside:SIG",
+      "esp:D35",
+      "blue",
+      []
+    ],
+    [
+      "oled:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "oled:SDA",
+      "esp:D21",
+      "green",
+      []
+    ],
+    [
+      "oled:SCL",
+      "esp:D22",
+      "blue",
+      []
+    ],
+    [
+      "imu1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "imu1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "imu1:SDA",
+      "esp:D21",
+      "green",
+      []
+    ],
+    [
+      "imu1:SCL",
+      "esp:D22",
+      "blue",
+      []
+    ],
+    [
+      "dht1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "dht1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "dht1:SDA",
+      "esp:D15",
+      "gold",
+      []
+    ],
+    [
+      "esp:D13",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "led_cloud:A",
+      "green",
+      []
+    ],
+    [
+      "led_cloud:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D12",
+      "r2:1",
+      "yellow",
+      []
+    ],
+    [
+      "r2:2",
+      "led_sweat:A",
+      "yellow",
+      []
+    ],
+    [
+      "led_sweat:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D14",
+      "r3:1",
+      "red",
+      []
+    ],
+    [
+      "r3:2",
+      "led_impact:A",
+      "red",
+      []
+    ],
+    [
+      "led_impact:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D27",
+      "bz1:2",
+      "cyan",
+      []
+    ],
+    [
+      "bz1:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "esp:D4",
+      "btn_rst:1.r",
+      "purple",
+      []
+    ],
+    [
+      "btn_rst:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
