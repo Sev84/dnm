@@ -7,6 +7,53 @@
   <link rel="stylesheet" href="./site.css">
   <script src="./chart.umd.js"></script>
   <style>
+    .intro-dialog {
+      max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem);
+      overflow: auto;
+    }
+    .intro-video-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .55rem;
+      padding: .75rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      background: #121620;
+    }
+    .intro-video-choice {
+      padding: .55rem .75rem;
+      border: 1px solid #5a606b;
+      border-radius: .55rem;
+      color: #f4f4f5;
+      font-size: .81rem;
+      font-weight: 700;
+    }
+    .intro-video-choice[aria-pressed="true"] {
+      background: #b91c1c;
+      border-color: #f87171;
+    }
+    .intro-video-choice:focus-visible {
+      outline: 2px solid #fca5a5;
+      outline-offset: 2px;
+    }
+    #introTutorialPanel, #introModelPanel { background: #090b10; }
+    .helmet-stage {
+      height: clamp(225px, 43vh, 430px);
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 54%, #3c1d27 0, #1a1c25 46%, #090b10 78%);
+    }
+    .helmet-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .helmet-stage canvas:active { cursor: grabbing; }
+    .model-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .model-controls button:disabled { opacity: .45; cursor: default; }
+    #introTutorialVideo {
+      display: block;
+      width: 100%;
+      max-height: min(52vh, 475px);
+      aspect-ratio: 8 / 5;
+      background: #000;
+      object-fit: contain;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background-color: #090B10;
@@ -64,8 +111,8 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-red-600 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-2xl border border-red-400/50"></div>
 
   <!-- ==================== OPENING NARRATED VIDEO INTRO MODAL ==================== -->
-  <div id="introModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-    <div class="w-full max-w-3xl bg-[#0D1017] border border-red-600/40 rounded-2xl shadow-2xl overflow-hidden">
+  <div id="introModal" role="dialog" aria-modal="true" aria-label="PİKAS R18 giriş rehberi" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-3xl bg-[#0D1017] border border-red-600/40 rounded-2xl shadow-2xl intro-dialog">
       <!-- Modal Top Bar -->
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#121620]">
         <div class="flex items-center gap-3">
@@ -78,6 +125,14 @@
         <button type="button" id="btnCloseModalTop" aria-label="Kapat" class="text-zinc-400 hover:text-white text-lg font-bold px-2.5 py-1 rounded-lg hover:bg-white/10 transition">&times;</button>
       </div>
 
+      <div class="intro-video-choices" role="group" aria-label="Giriş rehberi seçenekleri">
+        <button type="button" id="btnIntroWelcome" class="intro-video-choice" aria-controls="introWelcomePanel" aria-pressed="true">Kısa açılış · 0:26</button>
+        <button type="button" id="btnIntroTutorial" class="intro-video-choice" aria-controls="introTutorialPanel" aria-pressed="false">Uygulamalı kullanım videosu · 1:26</button>
+        <button type="button" id="btnIntroModel" class="intro-video-choice" aria-controls="introModelPanel" aria-pressed="false">3B kaskı döndür</button>
+        <button type="button" id="btnIntroSheet" class="intro-video-choice" aria-controls="introSheetPanel" aria-pressed="false">R17 patlatılmış pafta</button>
+      </div>
+
+      <div id="introWelcomePanel">
       <!-- Animated Video Stage -->
       <div class="relative bg-black">
         <canvas id="introVideoCanvas" width="960" height="420" class="w-full h-56 sm:h-72 block"></canvas>
@@ -102,9 +157,38 @@
             <span id="introTime" class="text-[11px] font-mono text-zinc-400">0:00 / 0:26</span>
           </div>
         </div>
+      </div>
+      </div>
 
+      <div id="introTutorialPanel" hidden>
+        <video id="introTutorialVideo" aria-label="PİKAS R18 fare ile anlatımlı Türkçe kullanım videosu" controls playsinline preload="none" poster="./rehber-onizleme.jpg" src="./pikas-r18-kullanim-rehberi.mp4"></video>
+        <p class="px-5 py-4 text-xs text-zinc-300">Fare imlecini izleyin. Videoda Wokwi devresini başlatma, devre dosyalarını açma ve CSV indirme adımları gösterilir.</p>
+      </div>
+
+      <section id="introModelPanel" aria-label="Etkileşimli kask modeli" hidden>
+        <div id="helmetStage" class="helmet-stage" data-model-state="idle"></div>
+        <div class="px-5 py-4 space-y-3">
+          <p class="text-sm text-white font-bold">R17 paftasında kullanılan 3B kask ve kulaklık</p>
+          <p id="helmetStatus" class="text-xs text-zinc-300" role="status">Model yükleniyor…</p>
+          <div class="model-controls">
+            <button type="button" class="intro-video-choice" data-model-turn="-0.40" disabled>Sola döndür</button>
+            <button type="button" class="intro-video-choice" data-model-turn="0.40" disabled>Sağa döndür</button>
+            <button type="button" id="btnHelmetReset" class="intro-video-choice" disabled>Görünümü sıfırla</button>
+            <a class="intro-video-choice" href="./PIKAS_R16_Kask_ve_Moduler_Kulaklik_3B.stl" download>STL indir · R16 CAD</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="introSheetPanel" aria-label="R17 patlatılmış teknik pafta" hidden>
+        <a href="./PIKAS_R17_Patlatilmis_Teknik_Pafta.jpg" target="_blank" rel="noopener" aria-label="R17 paftasını büyük aç">
+          <img src="./PIKAS_R17_Patlatilmis_Teknik_Pafta.jpg" width="1700" height="1203" loading="lazy" class="w-full" alt="PİKAS R17 patlatılmış montaj, parça etiketleri ve modelleme aşamaları">
+        </a>
+        <p class="px-5 py-4 text-xs text-zinc-300">Paftayı büyütmek için görsele dokunun. Patlatılmış yerleşim konsept görseldir. 3B sekmesi paftada adı geçen R16 STL’yi açar.</p>
+      </section>
+
+      <div class="px-5 py-4 bg-[#121620]">
         <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span class="text-xs text-zinc-400">Türkçe stüdyo seslendirme • İstediğiniz zaman üst menüden tekrar açabilirsiniz.</span>
+          <span class="text-xs text-zinc-400">Rehberi üst menüden tekrar açabilirsiniz.</span>
           <button type="button" id="btnStartExperience" class="w-full sm:w-auto bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-red-600/30 transition">
             Kapat — Haydi Deneyime Başla &rarr;
           </button>
@@ -138,7 +222,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btnReopenIntro" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-md shadow-red-900/40 transition">▶ Sesli Video Rehberi</button>
-        <span class="bg-white/10 border border-white/15 text-white text-xs px-3 py-2 rounded-lg">15 Parçalı CAD</span>
+        <button type="button" id="btnOpenHelmet" class="bg-white/10 border border-white/15 text-white text-xs px-3 py-2 rounded-lg hover:bg-white/20">3B Kask ve R17 Pafta</button>
         <span class="bg-white/10 border border-red-500/40 text-red-300 text-xs px-3 py-2 rounded-lg">Wokwi + Firebase</span>
       </div>
     </div>
@@ -615,7 +699,7 @@
 
       <div class="glass-card rounded-xl p-5 space-y-3">
         <h2 class="text-base font-bold text-white">Firebase cihaz telemetrisi</h2>
-        <p class="text-sm text-zinc-300">Yetkili izleme hesabınızla mevcut laboratuvarda cihazın son telemetri kaydını okuyabilirsiniz. Wokwi önizlemesi yerel simülasyon olarak açılır.</p>
+        <p class="text-sm text-zinc-300">Yetkili izleme hesabınızla mevcut laboratuvarda cihazın son telemetri kaydını okuyabilirsiniz. Bu sayfadaki Wokwi devresi yerel simülasyonla açılır. Firebase’e aktarım, yapılandırılmış ve yetkilendirilmiş bir cihaz bağlantısı gerektirir.</p>
         <a class="inline-block bg-white text-black text-sm font-semibold px-4 py-2 rounded-lg" href="../pikas-ucus-laboratuvari/#iot-laboratuvar">Firebase bağlantısını aç →</a>
       </div>
     </section>
@@ -636,6 +720,23 @@
   // -------------------------------------------------------------------------
   const introModal = document.getElementById("introModal");
   const introAudio = document.getElementById("introAudio");
+  const introWelcome = document.getElementById("introWelcomePanel");
+  const introTutorial = document.getElementById("introTutorialPanel");
+  const tutorialVideo = document.getElementById("introTutorialVideo");
+  const btnIntroWelcome = document.getElementById("btnIntroWelcome");
+  const btnIntroTutorial = document.getElementById("btnIntroTutorial");
+  const introModel = document.getElementById("introModelPanel");
+  const btnIntroModel = document.getElementById("btnIntroModel");
+  const helmetStage = document.getElementById("helmetStage");
+  const helmetStatus = document.getElementById("helmetStatus");
+  const introSections = {
+    welcome: [introWelcome, btnIntroWelcome],
+    tutorial: [introTutorial, btnIntroTutorial],
+    model: [introModel, btnIntroModel],
+    sheet: [document.getElementById("introSheetPanel"), document.getElementById("btnIntroSheet")],
+  };
+  let selectedIntroSection = "welcome";
+  let helmetViewer;
   const introCanvas = document.getElementById("introVideoCanvas");
   const introCtx = introCanvas.getContext("2d");
   const introSub = document.getElementById("introSubtitle");
@@ -705,7 +806,7 @@
       introCtx.restore();
     }
 
-    if (!introModal.classList.contains("hidden")) {
+    if (!introWelcome.hidden && !introModal.classList.contains("hidden")) {
       introRaf = requestAnimationFrame(drawIntroFrame);
     }
   }
@@ -738,16 +839,71 @@
     }
   }
 
-  function closeIntroModal() {
-    introAudio.pause();
-    introModal.classList.add("hidden");
-    if (introRaf) { cancelAnimationFrame(introRaf); introRaf = null; }
+  function pauseIntroAudio() {
+    if (!introAudio.paused) {
+      introAudio.pause();
+      btnIntroPlay.textContent = "▶ Devam Et";
+    }
   }
 
-  function openIntroModal() {
+  function stopIntroAnimation() {
+    if (introRaf !== null) {
+      cancelAnimationFrame(introRaf);
+      introRaf = null;
+    }
+  }
+
+  function loadHelmetViewer() {
+    if (helmetViewer) {
+      helmetViewer.resize();
+      return;
+    }
+    if (helmetStage.dataset.modelState !== "idle") return;
+    helmetStage.dataset.modelState = "loading";
+    import("./kask-goruntuleyici.bundle.js")
+      .then(({ createHelmetViewer }) => createHelmetViewer(
+        helmetStage,
+        helmetStatus,
+        document.getElementById("btnHelmetReset"),
+        introModel.querySelectorAll("[data-model-turn]")
+      ))
+      .then((viewer) => { helmetViewer = viewer; })
+      .catch(() => {
+        helmetStage.dataset.modelState = "error";
+        helmetStage.hidden = true;
+        helmetStatus.textContent = "3B görüntüleyici bu tarayıcıda açılamadı. Modeli STL olarak indirebilirsiniz.";
+      });
+  }
+
+  function showIntroSection(section) {
+    selectedIntroSection = section;
+    if (section !== "welcome") pauseIntroAudio();
+    if (section !== "tutorial") tutorialVideo.pause();
+    for (const [name, [panel, button]] of Object.entries(introSections)) {
+      const active = name === section;
+      panel.hidden = !active;
+      button.setAttribute("aria-pressed", String(active));
+    }
+    stopIntroAnimation();
+    if (introModal.classList.contains("hidden")) return;
+    if (section === "welcome") drawIntroFrame();
+    if (section === "model") loadHelmetViewer();
+  }
+
+  function closeIntroModal() {
+    pauseIntroAudio();
+    tutorialVideo.pause();
+    introModal.classList.add("hidden");
+    stopIntroAnimation();
+  }
+
+  function openIntroModal(section = "welcome") {
     introModal.classList.remove("hidden");
-    if (introRaf) cancelAnimationFrame(introRaf);
-    drawIntroFrame();
+    showIntroSection(section);
+  }
+
+  for (const [section, [, button]] of Object.entries(introSections)) {
+    button.addEventListener("click", () => showIntroSection(section));
   }
 
   btnIntroPlay.addEventListener("click", toggleIntroPlay);
@@ -757,7 +913,8 @@
   });
   document.getElementById("btnStartExperience").addEventListener("click", closeIntroModal);
   document.getElementById("btnCloseModalTop").addEventListener("click", closeIntroModal);
-  document.getElementById("btnReopenIntro").addEventListener("click", openIntroModal);
+  document.getElementById("btnReopenIntro").addEventListener("click", () => openIntroModal(selectedIntroSection));
+  document.getElementById("btnOpenHelmet").addEventListener("click", () => openIntroModal("model"));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !introModal.classList.contains("hidden")) closeIntroModal();
   });
