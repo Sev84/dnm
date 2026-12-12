@@ -26,6 +26,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../pikas-ucus-laboratuvari/assets/pwa/icon-192.png">
 <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/pwa/install.css">
 <script defer src="../pikas-ucus-laboratuvari/assets/pwa/install.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#laboratuvar">Deneye geç</a>
@@ -35,7 +36,8 @@
       <nav class="wrap nav-inner" aria-label="Ana menü">
         <a class="brand" href="#ust" aria-label="KLAS R22 ana sayfa"><span class="soundmark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>KLAS R22</b><span class="brand-sub">Teknolojik Tasarım</span></a>
         <div class="nav-links"><a href="#laboratuvar">Faz deneyi</a><a href="#canli-ses">Canlı ses</a><a href="#iot-laboratuvar">IoT laboratuvarı</a><a href="#katilim">Katılım</a></div>
-        <label class="pikas-theme" for="pikasTheme">
+  <a href="#adim-adim-deney-lab" style="display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#059669;color:#ffffff;font-weight:700;font-size:12px;text-decoration:none;white-space:nowrap;">Adım Adım Deney Lab (Rüzgâr &amp; Ses Tüm Modeller)</a>
+              <label class="pikas-theme" for="pikasTheme">
   <span class="pikas-theme__caption">Tema</span>
   <span class="pikas-theme__field">
     <select id="pikasTheme" aria-label="Renk teması" data-pikas-theme-picker>
@@ -153,7 +155,184 @@
   <p>Bu sürümde sayaç yalnız bu tarayıcıda tutulur; herhangi bir sunucuya ziyaret bilgisi gönderilmez. Farklı cihazlar birleştirilmez. Merkezi envanter bağlantısı henüz kurulmamıştır.</p>
   <p data-usage-status role="status" aria-live="polite">Kullanım sayıları yükleniyor…</p>
 </section>
+<section id="adim-adim-deney-lab" aria-labelledby="stepLabTitle" style="margin:32px 0;padding:24px;border-radius:16px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;">
+  <style>
+    #adim-adim-deney-lab * { box-sizing: border-box; }
+    .sl-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:14px; }
+    .sl-card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; }
+    .sl-models { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; margin-top:8px; }
+    .sl-mbtn { text-align:left; padding:10px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; cursor:pointer; font-size:12px; }
+    .sl-mbtn.active-s { background:#4c0519; border-color:#f43f5e; color:#fff; }
+    .sl-mbtn.active-w { background:#082f49; border-color:#38bdf8; color:#fff; }
+    .sl-btn { padding:8px 14px; border-radius:8px; border:none; font-size:12px; font-weight:700; cursor:pointer; color:#fff; }
+    .sl-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
+    .sl-table th, .sl-table td { padding:8px 10px; border-bottom:1px solid #334155; text-align:left; }
+    .sl-table th { color:#94a3b8; }
+  </style>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #334155;padding-bottom:12px;">
+    <div>
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#34d399;font-weight:700;">Adım Adım Deney Lab (Rüzgâr &amp; Ses Tüm Modeller)</div>
+      <h2 id="stepLabTitle" style="margin:4px 0 0;font-size:20px;color:#fff;">6 Ses Modeli + 7 Rüzgâr Modeli Karşılaştırmalı Deney İstasyonu</h2>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;">Seçili: <b id="akActiveBadge" style="color:#34d399;">1. KLAS Hibrit 3mm Jüt+3mm Kabak 51,16 dB</b></div>
+  </div>
 
+  <!-- Adım 1 -->
+  <div class="sl-grid2">
+    <div class="sl-card">
+      <div style="font-size:12px;font-weight:700;color:#fb7185;">Adım 1A · 6 Ses Modeli</div>
+      <div id="akSoundGrid" class="sl-models"></div>
+    </div>
+    <div class="sl-card">
+      <div style="font-size:12px;font-weight:700;color:#38bdf8;">Adım 1B · 7 Rüzgâr Modeli</div>
+      <div id="akWindGrid" class="sl-models"></div>
+    </div>
+  </div>
+
+  <!-- Adım 2 & 3 -->
+  <div class="sl-grid2">
+    <div class="sl-card">
+      <div style="font-size:12px;font-weight:700;color:#38bdf8;margin-bottom:10px;">Adım 2 · Frekans / Rüzgâr Hızı / Hücum Açısı / Kuvvet Ayarı</div>
+      <div style="display:grid;gap:10px;font-size:12px;">
+        <label>Frekans: <b id="akFreqVal">1000 Hz</b><br><input id="akFreq" type="range" min="100" max="4000" step="50" value="1000" style="width:100%;"></label>
+        <label>Rüzgâr Hızı: <b id="akWindVal">22 m/s (79.2 km/h)</b><br><input id="akWind" type="range" min="5" max="50" step="1" value="22" style="width:100%;"></label>
+        <label>Hücum Açısı: <b id="akAoaVal">8°</b><br><input id="akAoa" type="range" min="-15" max="25" step="1" value="8" style="width:100%;"></label>
+        <label>Uygulanan Kuvvet: <b id="akForceVal">12 N</b><br><input id="akForce" type="range" min="1" max="50" step="1" value="12" style="width:100%;"></label>
+      </div>
+    </div>
+
+    <div class="sl-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#fbbf24;margin-bottom:10px;">Adım 3 · Canlı Ses &amp; 3 Tekrarlı Test Koşturma</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="akAudioBtn" type="button" class="sl-btn" style="background:#e11d48;">🔊 Canlı Ses Başlat</button>
+          <button id="akRunOneBtn" type="button" class="sl-btn" style="background:#059669;">▶ Seçili Modeli 3 Tekrarlı Koştur</button>
+          <button id="akRunAllBtn" type="button" class="sl-btn" style="background:#0284c7;">⚡ Tüm 13 Modeli Koştur</button>
+        </div>
+        <div id="akAudioStatus" style="margin-top:10px;font-size:11px;color:#94a3b8;background:#0f172a;padding:8px;border-radius:8px;">Canlı ses beklemede.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px;">
+        <div style="background:#0f172a;padding:8px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">Tekrar 1</div><b id="akRep1">—</b></div>
+        <div style="background:#0f172a;padding:8px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">Tekrar 2</div><b id="akRep2">—</b></div>
+        <div style="background:#0f172a;padding:8px;border-radius:8px;"><div style="color:#94a3b8;font-size:11px;">Tekrar 3</div><b id="akRep3">—</b></div>
+        <div style="background:#0f172a;padding:8px;border-radius:8px;border:1px solid #059669;"><div style="color:#34d399;font-size:11px;">Ort ± SS</div><b id="akMeanSd" style="color:#6ee7b7;">—</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adım 4 -->
+  <div class="sl-card" style="margin-top:16px;">
+    <div style="font-size:12px;font-weight:700;color:#fb7185;margin-bottom:8px;">Adım 4 · Chart.js Yan Yana Tüm Modeller Kıyas Grafiği</div>
+    <div class="sl-grid2">
+      <div style="height:260px;"><canvas id="akSoundChart"></canvas></div>
+      <div style="height:260px;"><canvas id="akWindChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Adım 5 -->
+  <div class="sl-card" style="margin-top:16px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="font-size:12px;font-weight:700;color:#34d399;">Adım 5 · Ortalama ± Standart Sapma Tablosu ve 3 Tekrarlı CSV İndirme</div>
+      <button id="akCsvBtn" type="button" class="sl-btn" style="background:#059669;">⬇ CSV İndir (3 Tekrarlı Tüm Modeller)</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="sl-table">
+        <thead><tr><th>#</th><th>Model</th><th>Kategori</th><th>Tekrar 1</th><th>Tekrar 2</th><th>Tekrar 3</th><th>Ortalama ± SS</th></tr></thead>
+        <tbody id="akTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  const MODELS = [
+    { id:'s1', cat:'Ses', unit:'dB', name:'1. KLAS Hibrit 3mm Jüt+3mm Kabak 51,16 dB', short:'KLAS Hibrit (51,16 dB)', base:51.16, sigma:0.42 },
+    { id:'s2', cat:'Ses', unit:'dB', name:'2. Yalın Jüt 6mm 49,74 dB', short:'Yalın Jüt 6mm (49,74 dB)', base:49.74, sigma:0.48 },
+    { id:'s3', cat:'Ses', unit:'dB', name:'3. Yalın Kabak Lifi 6mm 40,89 dB', short:'Yalın Kabak 6mm (40,89 dB)', base:40.89, sigma:0.55 },
+    { id:'s4', cat:'Ses', unit:'dB', name:'4. Katmansız Kontrol PETG 40,97 dB', short:'Kontrol PETG (40,97 dB)', base:40.97, sigma:0.51 },
+    { id:'s5', cat:'Ses', unit:'dB', name:'5. 1,5 mm Ped Kaçaklı Hibrit 16,45 dB', short:'1,5mm Kaçaklı (16,45 dB)', base:16.45, sigma:0.65 },
+    { id:'s6', cat:'Ses', unit:'dB', name:'6. Çift Yönlü Akustik Izgara ve 180° Faz Girişimi', short:'Çift Yönlü 180° Faz', base:47.85, sigma:0.45 },
+    { id:'w1', cat:'Rüzgâr', unit:'N / mW', name:'1. Ters NACA Spoiler Downforce', short:'Ters NACA Spoiler', base:142.5, sigma:3.1 },
+    { id:'w2', cat:'Rüzgâr', unit:'N / mW', name:'2. N1 Düz Plaka Kanat', short:'N1 Düz Plaka', base:88.4, sigma:2.6 },
+    { id:'w3', cat:'Rüzgâr', unit:'N / mW', name:'3. N2 Simetrik NACA 0012', short:'N2 NACA 0012', base:126.8, sigma:2.4 },
+    { id:'w4', cat:'Rüzgâr', unit:'N / mW', name:'4. N3 Kamburlu NACA 4412', short:'N3 NACA 4412', base:164.2, sigma:2.8 },
+    { id:'w5', cat:'Rüzgâr', unit:'mW', name:'5. Savonius S-Rotor Türbin', short:'Savonius S-Rotor', base:158.6, sigma:3.5 },
+    { id:'w6', cat:'Rüzgâr', unit:'mW', name:'6. KLAS 2 mm Taç Yönlendiricili Kask Kanalı 204,1 mW', short:'KLAS Taç Kanal (204,1 mW)', base:204.1, sigma:3.2 },
+    { id:'w7', cat:'Rüzgâr', unit:'mW / dB', name:'7. Çift Yönlü Akustik-Rüzgâr Panjur Izgarası', short:'Çift Yönlü Panjur', base:176.4, sigma:2.9 }
+  ];
+  let activeId = 's1', results = {}, sChart = null, wChart = null, actx = null, aosc = null;
+  function randN(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function calc(m){
+    const f=+document.getElementById('akFreq').value, u=+document.getElementById('akWind').value, a=+document.getElementById('akAoa').value, F=+document.getElementById('akForce').value;
+    let val = m.cat==='Ses' ? Math.max(8, m.base + (f-1000)/1500*1.4 - (u-22)*0.06) : Math.max(10, m.base * Math.pow(u/22,1.35) * (m.id==='w5'?1:(1+Math.sin(a*Math.PI/180)*0.45)) * (1+(F-12)*0.008));
+    return Number((val + randN()*m.sigma).toFixed(2));
+  }
+  function run3(m){ const reps=[calc(m),calc(m),calc(m)]; const mean=reps.reduce((a,b)=>a+b,0)/3; const sd=Math.sqrt(reps.reduce((a,b)=>a+Math.pow(b-mean,2),0)/2); results[m.id]={reps,mean,sd}; }
+  function renderModels(){
+    const sg=document.getElementById('akSoundGrid'), wg=document.getElementById('akWindGrid'); sg.innerHTML=''; wg.innerHTML='';
+    MODELS.forEach(m=>{
+      const b=document.createElement('button'); b.type='button';
+      b.className='sl-mbtn '+(m.id===activeId?(m.cat==='Ses'?'active-s':'active-w'):'');
+      b.innerHTML='<b>'+m.name+'</b><div style="font-size:11px;color:#94a3b8;margin-top:2px;">'+m.cat+' · '+m.unit+'</div>';
+      b.onclick=()=>{ activeId=m.id; document.getElementById('akActiveBadge').textContent=m.name; renderModels(); showReps(); updateCharts(); renderTable(); };
+      (m.cat==='Ses'?sg:wg).appendChild(b);
+    });
+  }
+  function showReps(){
+    const r=results[activeId]; if(!r)return;
+    document.getElementById('akRep1').textContent=r.reps[0].toFixed(2);
+    document.getElementById('akRep2').textContent=r.reps[1].toFixed(2);
+    document.getElementById('akRep3').textContent=r.reps[2].toFixed(2);
+    document.getElementById('akMeanSd').textContent=r.mean.toFixed(2)+' ± '+r.sd.toFixed(2);
+  }
+  function updateCharts(){
+    if(typeof Chart==='undefined')return;
+    const sm=MODELS.filter(m=>m.cat==='Ses'), wm=MODELS.filter(m=>m.cat==='Rüzgâr');
+    if(sChart)sChart.destroy();
+    sChart=new Chart(document.getElementById('akSoundChart'),{type:'bar',data:{labels:sm.map(m=>m.short),datasets:[{label:'6 Ses Modeli (dB)',data:sm.map(m=>results[m.id]?+results[m.id].mean.toFixed(2):m.base),backgroundColor:sm.map(m=>m.id===activeId?'rgba(244,63,94,0.95)':'rgba(244,63,94,0.55)'),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#e2e8f0'}}},scales:{x:{ticks:{color:'#94a3b8',font:{size:10}}},y:{ticks:{color:'#94a3b8'},beginAtZero:true}}}});
+    if(wChart)wChart.destroy();
+    wChart=new Chart(document.getElementById('akWindChart'),{type:'bar',data:{labels:wm.map(m=>m.short),datasets:[{label:'7 Rüzgâr Modeli (mW / N)',data:wm.map(m=>results[m.id]?+results[m.id].mean.toFixed(2):m.base),backgroundColor:wm.map(m=>m.id===activeId?'rgba(56,189,248,0.95)':'rgba(56,189,248,0.55)'),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#e2e8f0'}}},scales:{x:{ticks:{color:'#94a3b8',font:{size:10}}},y:{ticks:{color:'#94a3b8'},beginAtZero:true}}}});
+  }
+  function renderTable(){
+    const tb=document.getElementById('akTableBody'); tb.innerHTML='';
+    MODELS.forEach((m,i)=>{
+      const r=results[m.id]; const tr=document.createElement('tr');
+      tr.innerHTML='<td>'+(i+1)+'</td><td>'+m.name+'</td><td>'+m.cat+'</td><td>'+(r?r.reps[0].toFixed(2):'—')+'</td><td>'+(r?r.reps[1].toFixed(2):'—')+'</td><td>'+(r?r.reps[2].toFixed(2):'—')+'</td><td style="color:#34d399;font-weight:700;">'+(r?r.mean.toFixed(2)+' ± '+r.sd.toFixed(2)+' '+m.unit:'—')+'</td>';
+      tb.appendChild(tr);
+    });
+  }
+  ['akFreq','akWind','akAoa','akForce'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{
+    const f=document.getElementById('akFreq').value, u=document.getElementById('akWind').value, a=document.getElementById('akAoa').value, F=document.getElementById('akForce').value;
+    document.getElementById('akFreqVal').textContent=f+' Hz';
+    document.getElementById('akWindVal').textContent=u+' m/s ('+(u*3.6).toFixed(1)+' km/h)';
+    document.getElementById('akAoaVal').textContent=a+'°';
+    document.getElementById('akForceVal').textContent=F+' N';
+    if(aosc&&actx)aosc.frequency.setValueAtTime(+f,actx.currentTime);
+  }));
+  document.getElementById('akAudioBtn').onclick=()=>{
+    if(actx){actx.close();actx=null;aosc=null;document.getElementById('akAudioBtn').textContent='🔊 Canlı Ses Başlat';document.getElementById('akAudioStatus').textContent='Ses durduruldu.';return;}
+    const AC=window.AudioContext||window.webkitAudioContext; actx=new AC(); aosc=actx.createOscillator(); const g=actx.createGain();
+    const m=MODELS.find(x=>x.id===activeId), f=+document.getElementById('akFreq').value, att=m&&m.cat==='Ses'?m.base:35;
+    aosc.type='sawtooth'; aosc.frequency.setValueAtTime(f,actx.currentTime); g.gain.setValueAtTime(Math.max(0.015,0.25*Math.pow(10,-att/55)),actx.currentTime);
+    aosc.connect(g); g.connect(actx.destination); aosc.start();
+    document.getElementById('akAudioBtn').textContent='🔇 Sesi Durdur';
+    document.getElementById('akAudioStatus').textContent='Canlı ses aktif: '+f+' Hz ('+m.short+')';
+  };
+  document.getElementById('akRunOneBtn').onclick=()=>{ const m=MODELS.find(x=>x.id===activeId); if(m){run3(m);showReps();updateCharts();renderTable();} };
+  document.getElementById('akRunAllBtn').onclick=()=>{ MODELS.forEach(run3);showReps();updateCharts();renderTable(); };
+  document.getElementById('akCsvBtn').onclick=()=>{
+    const f=document.getElementById('akFreq').value, u=document.getElementById('akWind').value, a=document.getElementById('akAoa').value, F=document.getElementById('akForce').value;
+    const rows=[['Model','Kategori','Birim','Frekans_Hz','Ruzgar_m_s','Hucum_Acisi_deg','Kuvvet_N','Tekrar_1','Tekrar_2','Tekrar_3','Ortalama','Standart_Sapma']];
+    MODELS.forEach(m=>{ const r=results[m.id]; if(r)rows.push(['"'+m.name+'"',m.cat,m.unit,f,u,a,F,r.reps[0].toFixed(2),r.reps[1].toFixed(2),r.reps[2].toFixed(2),r.mean.toFixed(2),r.sd.toFixed(2)]); });
+    const blob=new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});
+    const el=document.createElement('a'); el.href=URL.createObjectURL(blob); el.download='klas-akustik-ve-ruzgar-3-tekrar.csv'; el.click();
+  };
+  MODELS.forEach(run3); renderModels(); showReps(); renderTable();
+  window.addEventListener('load', updateCharts);
+  setTimeout(updateCharts, 400);
+})();
+</script>
+    
     <footer><p><b>KLAS R22 · TÜBİTAK 2204-A Teknolojik Tasarım</b><br>Faz deneyi ideal dalgaları hesaplar. Canlı ses bölümü, mikrofon sinyalindeki frekansları gösterir.</p><button type="button" data-pikas-install hidden>Uygulamayı yükle</button><a href="../pikas-ucus-laboratuvari/rehber/ses-kaynagi.txt">Seslendirme kaynağı</a><p class="variant-note">KLAS R22 Teknolojik Tasarım öğrenci araştırma prototipi (Wokwi proje kimliği: 482667624894111745). Uçuş donanımı veya sertifikalı işitme koruyucusu değildir.</p></footer>
   </div>
   </main>
