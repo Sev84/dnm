@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLAS R22 — 3B Kask CAD/STL, Rüzgâr Tüneli, Akustik &amp; Monte Carlo Laboratuvarı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: #0f172a; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    canvas { outline: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-rose-400 font-semibold">KLAS R22 · TÜBİTAK 2204-A Teknolojik Tasarım</p>
+        <h1 class="text-lg sm:text-xl font-bold text-white">KLAS R22 — 3B Kask CAD/STL, Rüzgâr Tüneli, Akustik &amp; Monte Carlo Laboratuvarı</h1>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="../klas-akustik-lab/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Akustik &amp; Faz Lab</a>
+        <span class="px-3 py-1.5 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-800/60">3B CAD · CFD · MC</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- 3D CAD + Wind Tunnel Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-white">3B Modüler Kask &amp; Patlatılmış Kulaklık Görünümü</h2>
+            <p class="text-xs text-slate-400">Dış kabuk + 3 mm Jüt + 3 mm Kabak Lifi + İç sönümleyici katman ve rüzgâr tüneli akış çizgileri</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium transition">
+              .STL Yükle
+              <input id="stlInput" type="file" accept=".stl" class="hidden" />
+            </label>
+            <button id="resetCadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 transition">Varsayılan Kask</button>
+          </div>
+        </div>
+        <div id="viewport3d" class="relative w-full h-[430px] bg-gradient-to-b from-slate-950 to-slate-900">
+          <div id="stlStatus" class="absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700 text-[11px] text-slate-300">
+            Modüler KLAS R22 kask + 3 mm Jüt + 3 mm Kabak Lifi aktif
+          </div>
+        </div>
+      </div>
+
+      <aside class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 flex flex-col justify-between">
+        <div class="space-y-4">
+          <h3 class="font-semibold text-white border-b border-slate-800 pb-2">3B Görünüm &amp; Rüzgâr Tüneli</h3>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="explodeSlider" class="text-slate-300">Kulaklık Patlatma Mesafesi</label>
+              <span id="explodeVal" class="mono text-rose-400">35%</span>
+            </div>
+            <input id="explodeSlider" type="range" min="0" max="100" value="35" class="w-full accent-rose-500" />
+            <p class="text-[11px] text-slate-400 mt-1">3 mm Jüt (sarı-kahve) + 3 mm Kabak Lifi (krem) + Sürücü muhafazası</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="windSlider" class="text-slate-300">Rüzgâr Tüneli Hızı (U∞)</label>
+              <span id="windVal" class="mono text-sky-400">22 m/s (79.2 km/h)</span>
+            </div>
+            <input id="windSlider" type="range" min="5" max="50" step="1" value="22" class="w-full accent-sky-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 bg-slate-950/60 border border-slate-800 rounded-lg p-2 cursor-pointer">
+              <input id="toggleStreamlines" type="checkbox" checked class="accent-sky-500" />
+              <span>Akış Çizgileri</span>
+            </label>
+            <label class="flex items-center gap-2 bg-slate-950/60 border border-slate-800 rounded-lg p-2 cursor-pointer">
+              <input id="toggleWireframe" type="checkbox" class="accent-rose-500" />
+              <span>Tel Kafes</span>
+            </label>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-medium text-slate-200">Katman Yığını (Kulaklık)</div>
+            <div class="flex justify-between"><span class="text-slate-400">1. Dış ABS/Kompozit Kabuk</span><span class="mono text-slate-300">2.5 mm</span></div>
+            <div class="flex justify-between"><span class="text-amber-300">2. Doğal Jüt Keçe</span><span class="mono text-amber-300">3.0 mm</span></div>
+            <div class="flex justify-between"><span class="text-emerald-300">3. Kabak Lifi (Luffa)</span><span class="mono text-emerald-300">3.0 mm</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">4. İç Akustik Sönüm Pedi</span><span class="mono text-slate-300">4.0 mm</span></div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+          Fare ile döndürün, tekerlek ile yakınlaştırın. Kendi CAD tasarımınızı <b>.STL Yükle</b> ile inceleyebilirsiniz.
+        </div>
+      </aside>
+    </section>
+
+    <!-- Monte Carlo & OpenFOAM Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Monte Carlo -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div>
+            <h2 class="font-semibold text-white">Canlı Monte Carlo Akustik Zayıflatma (N = 2500)</h2>
+            <p class="text-xs text-slate-400">3 mm Jüt + 3 mm Kabak Lifi kompozit katman %95 güven aralığı histogramı</p>
+          </div>
+          <button id="runMcBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">Yeniden Örnekle (N=2500)</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <div class="flex justify-between mb-1"><label for="mcMean">Ortalama Zayıflatma (dB)</label><span id="mcMeanVal" class="mono text-emerald-400">18.4 dB</span></div>
+            <input id="mcMean" type="range" min="10" max="30" step="0.2" value="18.4" class="w-full accent-emerald-500" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><label for="mcStd">Üretim/Rüzgâr Belirsizliği (σ)</label><span id="mcStdVal" class="mono text-amber-400">2.1 dB</span></div>
+            <input id="mcStd" type="range" min="0.5" max="5.0" step="0.1" value="2.1" class="w-full accent-amber-500" />
+          </div>
+        </div>
+
+        <div class="h-60">
+          <canvas id="mcChart"></canvas>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">Ortalama (μ)</div>
+            <div id="statMean" class="mono text-base font-bold text-white mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">%95 Güven Aralığı</div>
+            <div id="statCI" class="mono text-base font-bold text-emerald-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">Örneklem</div>
+            <div class="mono text-base font-bold text-sky-400 mt-0.5">N = 2500</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OpenFOAM simpleFoam k-omega SST -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div>
+            <h2 class="font-semibold text-white">OpenFOAM <span class="mono text-sky-400">simpleFoam</span> · <span class="mono text-rose-400">k-omega SST</span> Sınır Koşulları</h2>
+            <p class="text-xs text-slate-400">Rüzgâr tüneli hızına (U∞) göre otomatik hesaplanan CFD başlangıç değerleri</p>
+          </div>
+          <button id="copyFoamBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 transition">Çıktıyı Kopyala</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">Reynolds (Re)</div>
+            <div id="foamRe" class="mono text-sm font-bold text-white mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">Türbülans k (m²/s²)</div>
+            <div id="foamK" class="mono text-sm font-bold text-sky-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400">Özgül Yayılım ω (1/s)</div>
+            <div id="foamOmega" class="mono text-sm font-bold text-rose-400 mt-0.5">—</div>
+          </div>
+        </div>
+
+        <pre id="foamOutput" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] leading-relaxed text-slate-300 mono overflow-x-auto"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-900/80 py-4 text-center text-xs text-slate-400">
+    <p><b class="text-slate-200">KLAS R22 · TÜBİTAK 2204-A Teknolojik Tasarım</b> — 3B CAD/STL, Rüzgâr Tüneli, Akustik &amp; Monte Carlo Laboratuvarı</p>
+  </footer>
+
+  <script>
+    // --- 1. THREE.JS 3B MODÜLER KASK + PATLATILMIŞ KULAKLIK + RÜZGÂR TÜNELİ ---
+    const container = document.getElementById('viewport3d');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(4.2, 2.2, 4.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(5, 8, 6);
+    scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(-5, 2, -4);
+    scene.add(rimLight);
+
+    const grid = new THREE.GridHelper(10, 20, 0x334155, 0x1e293b);
+    grid.position.y = -1.4;
+    scene.add(grid);
+
+    const helmetGroup = new THREE.Group();
+    scene.add(helmetGroup);
+
+    let customStlMesh = null;
+    const wireMaterials = [];
+
+    function makeMat(color, roughness = 0.45, metalness = 0.15) {
+      const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+      wireMaterials.push(m);
+      return m;
+    }
+
+    // Dış kabuk (modüler kask kubbesi + çene koruması)
+    const shellGeo = new THREE.SphereGeometry(1.15, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.62);
+    const shellMat = makeMat(0xbe123c, 0.35, 0.25);
+    const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+    shellMesh.scale.set(1.0, 1.05, 1.18);
+    helmetGroup.add(shellMesh);
+
+    const visorGeo = new THREE.CylinderGeometry(1.12, 1.12, 0.55, 32, 1, true, -Math.PI * 0.35, Math.PI * 0.7);
+    const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
+    wireMaterials.push(visorMat);
+    const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+    visorMesh.position.set(0, 0.02, 0.22);
+    visorMesh.rotation.y = Math.PI;
+    helmetGroup.add(visorMesh);
+
+    // Patlatılmış kulaklık katmanları (Sağ ve Sol)
+    const earLayers = [];
+    function buildEarAssembly(sideSign) {
+      const group = new THREE.Group();
+      const specs = [
+        { name: 'cup', r: 0.46, h: 0.14, color: 0x334155, base: 1.05, step: 0.25 },
+        { name: 'jute', r: 0.43, h: 0.07, color: 0xd97706, base: 1.14, step: 0.55 },     // 3 mm Jüt
+        { name: 'loofah', r: 0.42, h: 0.07, color: 0xfde68a, base: 1.22, step: 0.85 },   // 3 mm Kabak Lifi
+        { name: 'pad', r: 0.40, h: 0.09, color: 0x1e293b, base: 1.31, step: 1.15 }       // İç ped
+      ];
+      specs.forEach(s => {
+        const geo = new THREE.CylinderGeometry(s.r, s.r, s.h, 28);
+        geo.rotateZ(Math.PI / 2);
+        const mesh = new THREE.Mesh(geo, makeMat(s.color, 0.65, 0.05));
+        mesh.position.set(sideSign * s.base, -0.18, 0.02);
+        group.add(mesh);
+        earLayers.push({ mesh, sideSign, base: s.base, step: s.step });
+      });
+      helmetGroup.add(group);
+    }
+    buildEarAssembly(1);
+    buildEarAssembly(-1);
+
+    function updateExplode() {
+      const t = Number(document.getElementById('explodeSlider').value) / 100;
+      document.getElementById('explodeVal').textContent = `${Math.round(t * 100)}%`;
+      earLayers.forEach(item => {
+        item.mesh.position.x = item.sideSign * (item.base + t * item.step);
+      });
+    }
+    document.getElementById('explodeSlider').addEventListener('input', updateExplode);
+    updateExplode();
+
+    // Rüzgâr tüneli akış çizgileri
+    const streamGroup = new THREE.Group();
+    scene.add(streamGroup);
+    const streamLines = [];
+    const streamCount = 18;
+    for (let i = 0; i < streamCount; i++) {
+      const y = -0.6 + (i % 6) * 0.35;
+      const x = (Math.floor(i / 6) - 1) * 0.75;
+      const pts = [];
+      for (let k = 0; k <= 24; k++) {
+        const z = -3.2 + (k / 24) * 6.4;
+        const r = Math.sqrt(x * x + y * y + 0.01);
+        const deflect = Math.exp(-z * z * 0.55) * (1.25 / (r + 0.65));
+        pts.push(new THREE.Vector3(x * (1 + deflect * 0.35), y + deflect * (y >= 0 ? 0.55 : -0.25), z));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, 36, 0.014, 6, false);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+      const tube = new THREE.Mesh(geo, mat);
+      streamGroup.add(tube);
+
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.038, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+      );
+      streamGroup.add(dot);
+      streamLines.push({ curve, dot, offset: Math.random() });
+    }
+
+    document.getElementById('toggleStreamlines').addEventListener('change', (e) => {
+      streamGroup.visible = e.target.checked;
+    });
+    document.getElementById('toggleWireframe').addEventListener('change', (e) => {
+      wireMaterials.forEach(m => { m.wireframe = e.target.checked; });
+      if (customStlMesh) customStlMesh.material.wireframe = e.target.checked;
+    });
+
+    // STL Yükleme
+    document.getElementById('stlInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const loader = new THREE.STLLoader();
+        const geom = loader.parse(ev.target.result);
+        geom.center();
+        geom.computeBoundingSphere();
+        const scale = 1.6 / (geom.boundingSphere.radius || 1);
+        if (customStlMesh) scene.remove(customStlMesh);
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xf43f5e,
+          roughness: 0.35,
+          metalness: 0.25,
+          wireframe: document.getElementById('toggleWireframe').checked
+        });
+        customStlMesh = new THREE.Mesh(geom, mat);
+        customStlMesh.scale.setScalar(scale);
+        scene.add(customStlMesh);
+        helmetGroup.visible = false;
+        document.getElementById('stlStatus').textContent = `Yüklü CAD/STL: ${file.name}`;
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('resetCadBtn').addEventListener('click', () => {
+      if (customStlMesh) {
+        scene.remove(customStlMesh);
+        customStlMesh = null;
+      }
+      helmetGroup.visible = true;
+      document.getElementById('stlStatus').textContent = 'Modüler KLAS R22 kask + 3 mm Jüt + 3 mm Kabak Lifi aktif';
+    });
+
+    // Animasyon döngüsü
+    let windSpeed = 22;
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const speedFactor = windSpeed / 22;
+      streamLines.forEach(s => {
+        s.offset = (s.offset + dt * 0.45 * speedFactor) % 1;
+        const p = s.curve.getPointAt(s.offset);
+        s.dot.position.copy(p);
+      });
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // --- 2. MONTE CARLO (N=2500) %95 GÜVEN ARALIĞI ---
+    let mcChart = null;
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function runMonteCarlo() {
+      const mu = parseFloat(document.getElementById('mcMean').value);
+      const sigma = parseFloat(document.getElementById('mcStd').value);
+      document.getElementById('mcMeanVal').textContent = `${mu.toFixed(1)} dB`;
+      document.getElementById('mcStdVal').textContent = `${sigma.toFixed(1)} dB`;
+
+      const N = 2500;
+      const samples = [];
+      for (let i = 0; i < N; i++) {
+        samples.push(mu + sigma * randNormal());
+      }
+      samples.sort((a, b) => a - b);
+      const mean = samples.reduce((a, b) => a + b, 0) / N;
+      const ciLow = samples[Math.floor(N * 0.025)];
+      const ciHigh = samples[Math.floor(N * 0.975)];
+
+      document.getElementById('statMean').textContent = `${mean.toFixed(2)} dB`;
+      document.getElementById('statCI').textContent = `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}] dB`;
+
+      const bins = 24;
+      const minV = samples[0];
+      const maxV = samples[N - 1];
+      const step = (maxV - minV) / bins || 1;
+      const counts = new Array(bins).fill(0);
+      const labels = [];
+      const colors = [];
+
+      for (let b = 0; b < bins; b++) {
+        const center = minV + (b + 0.5) * step;
+        labels.push(center.toFixed(1));
+        colors.push(center >= ciLow && center <= ciHigh ? 'rgba(16, 185, 129, 0.78)' : 'rgba(244, 63, 94, 0.55)');
+      }
+      samples.forEach(val => {
+        const idx = Math.min(bins - 1, Math.floor((val - minV) / step));
+        counts[idx]++;
+      });
+
+      const ctx = document.getElementById('mcChart').getContext('2d');
+      if (mcChart) mcChart.destroy();
+      mcChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Frekans (N=2500)',
+            data: counts,
+            backgroundColor: colors,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { color: 'rgba(51,65,85,0.35)' }, title: { display: true, text: 'Akustik Zayıflatma (dB)', color: '#94a3b8' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51,65,85,0.35)' } }
+          }
+        }
+      });
+    }
+
+    document.getElementById('mcMean').addEventListener('input', runMonteCarlo);
+    document.getElementById('mcStd').addEventListener('input', runMonteCarlo);
+    document.getElementById('runMcBtn').addEventListener('click', runMonteCarlo);
+    runMonteCarlo();
+
+    // --- 3. OPENFOAM simpleFoam k-omega SST SINIR KOŞULU ÇIKTISI ---
+    function updateOpenFoam() {
+      windSpeed = parseFloat(document.getElementById('windSlider').value);
+      document.getElementById('windVal').textContent = `${windSpeed} m/s (${(windSpeed * 3.6).toFixed(1)} km/h)`;
+
+      const L = 0.24; // Kask karakteristik çapı (m)
+      const nu = 1.5e-5; // Hava kinematik viskozitesi (m2/s)
+      const Re = (windSpeed * L) / nu;
+      const I = 0.035; // %3.5 türbülans yoğunluğu
+      const k = 1.5 * Math.pow(windSpeed * I, 2);
+      const Cmu = 0.09;
+      const l = 0.07 * L;
+      const omega = Math.sqrt(k) / (Math.pow(Cmu, 0.25) * l);
+
+      document.getElementById('foamRe').textContent = Re.toExponential(2);
+      document.getElementById('foamK').textContent = k.toFixed(4);
+      document.getElementById('foamOmega').textContent = omega.toFixed(2);
+
+      document.getElementById('foamOutput').textContent =
+`/* OpenFOAM simpleFoam · k-omega SST Sınır Koşulu Özeti */
+// U_inf = ${windSpeed.toFixed(1)} m/s, L = ${L} m, Re = ${Re.toExponential(2)}, I = ${(I*100).toFixed(1)}%
+
+// constant/turbulenceProperties
+simulationType  RAS;
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+}
+
+// 0/U (inlet)
+inlet
+{
+    type            fixedValue;
+    value           uniform (${windSpeed.toFixed(2)} 0 0);
+}
+
+// 0/k (inlet)
+inlet
+{
+    type            fixedValue;
+    value           uniform ${k.toFixed(5)};
+}
+
+// 0/omega (inlet)
+inlet
+{
+    type            fixedValue;
+    value           uniform ${omega.toFixed(3)};
+}`;
+    }
+
+    document.getElementById('windSlider').addEventListener('input', updateOpenFoam);
+    document.getElementById('copyFoamBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('foamOutput').textContent);
+      const btn = document.getElementById('copyFoamBtn');
+      btn.textContent = 'Kopyalandı!';
+      setTimeout(() => { btn.textContent = 'Çıktıyı Kopyala'; }, 1500);
+    });
+    updateOpenFoam();
+  </script>
+</body>
+</html>
