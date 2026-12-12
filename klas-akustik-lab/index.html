@@ -7,25 +7,25 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Faz farkını deneyin, mikrofonunuzdan gelen sesin dalga biçimini ve frekanslarını inceleyin.">
   <title>KLAS R22 Teknolojik Tasarım Laboratuvarı</title>
-  <link rel="stylesheet" href="assets/site.css">
-  <link rel="stylesheet" href="rehber/rehber.css">
-  <link rel="stylesheet" href="assets/mic.css">
-  <link rel="stylesheet" href="assets/theme.css">
-  <link rel="stylesheet" href="assets/atolye.css">
-  <link rel="stylesheet" href="assets/ucus.css">
-  <script src="assets/theme.js"></script>
-  <script defer src="assets/laboratuvar.js"></script>
-  <script defer src="rehber/rehber.js"></script>
-  <script defer src="assets/giris.js"></script>
-  <script defer src="assets/mic.js"></script>
-  <script defer src="assets/usage.js"></script>
-  <script defer src="assets/telemetry-core.js"></script>
-  <script defer src="assets/telemetry.js"></script>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./assets/pwa/icon-192.png">
-<link rel="stylesheet" href="./assets/pwa/install.css">
-<script defer src="./assets/pwa/install.js"></script>
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/site.css">
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/rehber/rehber.css">
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/mic.css">
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/theme.css">
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/atolye.css">
+  <link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/ucus.css">
+  <script src="../pikas-ucus-laboratuvari/assets/theme.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/laboratuvar.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/rehber/rehber.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/giris.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/mic.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/usage.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/telemetry-core.js"></script>
+  <script defer src="../pikas-ucus-laboratuvari/assets/telemetry.js"></script>
+<link rel="manifest" href="../pikas-ucus-laboratuvari/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="../pikas-ucus-laboratuvari/assets/pwa/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../pikas-ucus-laboratuvari/assets/pwa/icon-192.png">
+<link rel="stylesheet" href="../pikas-ucus-laboratuvari/assets/pwa/install.css">
+<script defer src="../pikas-ucus-laboratuvari/assets/pwa/install.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#laboratuvar">Deneye geç</a>
@@ -56,16 +56,16 @@
       </div>
       <section class="tutorial-player" aria-labelledby="video-title">
         <div class="video-stage">
-          <video id="welcomeVideo" muted autoplay controls playsinline preload="metadata" poster="rehber/pikas-kapak.jpg" aria-label="Türkçe KLAS R22 kullanım videosu">
-            <source src="rehber/pikas-kullanim.mp4" type="video/mp4">
-            <track src="rehber/pikas-kullanim.vtt" srclang="tr" kind="captions" label="Türkçe" default>
+          <video id="welcomeVideo" muted autoplay controls playsinline preload="metadata" poster="../pikas-ucus-laboratuvari/rehber/pikas-kapak.jpg" aria-label="Türkçe KLAS R22 kullanım videosu">
+            <source src="../pikas-ucus-laboratuvari/rehber/pikas-kullanim.mp4" type="video/mp4">
+            <track src="../pikas-ucus-laboratuvari/rehber/pikas-kullanim.vtt" srclang="tr" kind="captions" label="Türkçe" default>
           </video>
         </div>
         <div class="video-panel">
           <div><h2 id="video-title">Faz deneyi rehberi</h2><p>Türkçe anlatım ve altyazı</p></div>
           <div class="player-time"><div class="audio-strip" aria-hidden="true"><i style="--h:31px"></i><i style="--h:25px"></i><i style="--h:21px"></i><i style="--h:18px"></i><i style="--h:29px"></i><i style="--h:36px"></i><i style="--h:22px"></i><i style="--h:32px"></i><i style="--h:27px"></i><i style="--h:26px"></i><i style="--h:28px"></i><i style="--h:32px"></i><i style="--h:26px"></i><i style="--h:33px"></i><i style="--h:27px"></i><i style="--h:28px"></i><i style="--h:35px"></i><i style="--h:26px"></i><i style="--h:35px"></i><i style="--h:26px"></i><i style="--h:29px"></i><i style="--h:17px"></i><i style="--h:35px"></i><i style="--h:33px"></i><i style="--h:22px"></i><i style="--h:37px"></i><i style="--h:33px"></i><i style="--h:33px"></i><i style="--h:18px"></i><i style="--h:22px"></i><i style="--h:22px"></i><i style="--h:41px"></i><i style="--h:32px"></i><i style="--h:27px"></i><i style="--h:26px"></i><i style="--h:28px"></i><i style="--h:24px"></i><i style="--h:29px"></i><i style="--h:30px"></i><i style="--h:19px"></i><i style="--h:33px"></i><i style="--h:32px"></i><i style="--h:32px"></i><i style="--h:23px"></i><i style="--h:35px"></i><i style="--h:25px"></i><i style="--h:32px"></i><i style="--h:17px"></i></div><progress id="videoProgress" value="0" max="73.5" aria-label="Video ilerlemesi"></progress><span id="videoClock">0:00 / 1:14</span></div>
           <div class="media-tools">
-            <button type="button" id="guideSound"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke=\"currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 8a5.5 5.5 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span><span data-label>Sesi aç</span></button>
+            <button type="button" id="guideSound"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15 8a5.5 5.5 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span><span data-label>Sesi aç</span></button>
             <button type="button" id="guidePlay"><span class="button-dot" aria-hidden="true"></span><span data-label>Oynat</span></button>
             <button type="button" id="guideExpand"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></span><span data-label>Büyüt</span></button>
           </div>
@@ -96,7 +96,7 @@
       <h2 class="section-title" id="sec2">Kontrol ve karşılaştırma</h2>
       <div class="results-panel">
         <div class="tablewrap"><table><thead><tr><th scope="col">Koşul</th><th scope="col">Faz farkı</th><th scope="col">Tek dalgaya göre RMS</th></tr></thead><tbody id="rows"></tbody></table></div>
-        <div class="buttons downloads"><a class="export" id="records" href="PIKAS_Model_Serisi.csv" download>Raporun model serisini indir (CSV)</a><button type="button" id="current">Seçili fazın serisini indir (CSV)</button></div>
+        <div class="buttons downloads"><a class="export" id="records" href="../pikas-ucus-laboratuvari/PIKAS_Model_Serisi.csv" download>Raporun model serisini indir (CSV)</a><button type="button" id="current">Seçili fazın serisini indir (CSV)</button></div>
         <details><summary>Hesabı nasıl doğrularım?</summary><p>Bir periyot için t/T = k/360 alınır (k = 0…359). Birinci dalga sin(2πt/T), ikinci dalga sin(2πt/T + φ) olarak hesaplanır. Her sütun için RMS = √(Σx²/N). Toplamın RMS değerini tek dalganın RMS değerine bölün. Bağımsız cebirsel denetim aynı oranı 2|cos(φ/2)| olarak verir. Trigonometrik fonksiyonlarda açı radyandır.</p><p>CSV, alanları virgülle ayırır ve ondalık nokta kullanır. “tek” tek dalgayı, “ayni_toplam” ve “karsi_toplam” iki dalganın toplamını verir. Rapor CSV’sinin 360 satırı bir periyodun örnekleridir. Seçili faz CSV’si kaydırıcının gösterdiği açıya göre değişir.</p></details>
       </div>
     </section>
@@ -154,7 +154,7 @@
   <p data-usage-status role="status" aria-live="polite">Kullanım sayıları yükleniyor…</p>
 </section>
 
-    <footer><p><b>Akif İnan AİHL · KLAS R22 Teknolojik Tasarım</b><br>Faz deneyi ideal dalgaları hesaplar. Canlı ses bölümü, mikrofon sinyalindeki frekansları gösterir.</p><button type="button" data-pikas-install hidden>Uygulamayı yükle</button><a href="rehber/ses-kaynagi.txt">Seslendirme kaynağı</a><p class="variant-note">KLAS R22 Teknolojik Tasarım öğrenci araştırma prototipi (Wokwi proje kimliği: 482667624894111745). Uçuş donanımı veya sertifikalı işitme koruyucusu değildir.</p></footer>
+    <footer><p><b>KLAS R22 · TÜBİTAK 2204-A Teknolojik Tasarım</b><br>Faz deneyi ideal dalgaları hesaplar. Canlı ses bölümü, mikrofon sinyalindeki frekansları gösterir.</p><button type="button" data-pikas-install hidden>Uygulamayı yükle</button><a href="../pikas-ucus-laboratuvari/rehber/ses-kaynagi.txt">Seslendirme kaynağı</a><p class="variant-note">KLAS R22 Teknolojik Tasarım öğrenci araştırma prototipi (Wokwi proje kimliği: 482667624894111745). Uçuş donanımı veya sertifikalı işitme koruyucusu değildir.</p></footer>
   </div>
   </main>
   <aside class="help-dock" aria-label="Kullanım yardımı">
