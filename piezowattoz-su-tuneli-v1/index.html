@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiezoWattoz — 3B Su Tüneli, Rajiform Hidrodinamik, PZT Empedans &amp; Monte Carlo Laboratuvarı</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #0b1120; color: #e2e8f0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tab-btn.active { background: linear-gradient(135deg, #aa152c 0%, #7f1021 100%); color: #ffffff; border-color: #fb7185; }
+    input[type="range"] { accent-color: #e11d48; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-rose-700 flex items-center justify-center font-bold text-white shadow">PW</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">PiezoWattoz 3B Su Tüneli &amp; Elektromekanik Mühendislik Laboratuvarı</h1>
+          <p class="text-xs text-slate-400">Rajiform Yüzgeç Kinematiği (St = 0,2–0,4) • Yaylı 'Kalp Masajı' PZT (80×33×0,6 mm) • Sodano Empedans &amp; Monte Carlo GUM</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap gap-1.5" aria-label="Ana Sekmeler">
+        <button type="button" id="btn-tab-stingray" data-tab="stingray" class="tab-btn active text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 transition">1. 3B Su Tüneli &amp; Vatoz</button>
+        <button type="button" id="btn-tab-elec" data-tab="elec" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 transition">2. PZT Empedans &amp; Doğrultucu</button>
+        <button type="button" id="btn-tab-stl" data-tab="stl" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 transition">3. Serbest .STL Tüneli</button>
+        <button type="button" id="btn-tab-mc" data-tab="mc" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 transition">4. Monte Carlo &amp; OpenFOAM</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden bg-emerald-900/95 border border-emerald-500 text-emerald-100 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium"></div>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1 flex flex-col gap-4">
+
+    <!-- Global Live KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Dinamik Basınç (q)</div>
+        <div id="kpi-q" class="text-base sm:text-lg font-bold text-cyan-400 mono">184,5 Pa</div>
+        <div id="kpi-u-sub" class="text-[11px] text-slate-500">U = 0,60 m/s | ρ = 1025</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Kanat Kök Momenti</div>
+        <div id="kpi-moment" class="text-base sm:text-lg font-bold text-teal-400 mono">0,4329 N·m</div>
+        <div id="kpi-force-sub" class="text-[11px] text-slate-500">F_kanat = 5,55 N (+%104)</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Birim Hücre Gerilim</div>
+        <div id="kpi-voc" class="text-base sm:text-lg font-bold text-amber-400 mono">8,00 V tepe</div>
+        <div id="kpi-vavg-sub" class="text-[11px] text-slate-500">Sürekli ort: 4,72 V</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">Optimum Yük (R_opt)</div>
+        <div id="kpi-ropt" class="text-base sm:text-lg font-bold text-rose-400 mono">6,29 kΩ</div>
+        <div id="kpi-cp-sub" class="text-[11px] text-slate-500">10× PZT (C_eş = 1,15 µF)</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">10× PZT Eşlenmiş Güç</div>
+        <div id="kpi-power" class="text-base sm:text-lg font-bold text-emerald-400 mono">1,528 mW</div>
+        <div id="kpi-rect-sub" class="text-[11px] text-slate-500">1N5819 Schottky (+%33,3)</div>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+        <div class="text-[11px] text-slate-400">PZT Kök Güvenliği</div>
+        <div id="kpi-sf" class="text-base sm:text-lg font-bold text-indigo-400 mono">SF = 6,80</div>
+        <div id="kpi-stress-sub" class="text-[11px] text-slate-500">σ_PZT = 6,6 MPa &lt; 45 MPa</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: 3D WATER TUNNEL & BIOMIMETIC STINGRAY -->
+    <section id="panel-stingray" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-xs font-semibold text-slate-200">3B Etkileşimli Su Tüneli — Rajiform Yüzgeç (420×260 mm) + Ø70×220 mm Akrilik Gövde + 10× PZT</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-toggle-play" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Duraklat</button>
+            <button type="button" id="btn-reset-cam" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Kamerayı Sıfırla</button>
+          </div>
+        </div>
+        <div id="three-container" class="relative w-full h-[390px] sm:h-[460px] bg-gradient-to-b from-sky-950/50 via-slate-950 to-slate-950 cursor-grab">
+          <div class="absolute top-3 left-3 bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-2 text-[11px] text-slate-300 pointer-events-none space-y-0.5">
+            <div><span class="text-cyan-400 font-semibold">Mavi Akış Çizgileri:</span> Serbest Su Akıntısı ve LEV Girdabı</div>
+            <div><span class="text-amber-400 font-semibold">Altın/Kırmızı Plakalar:</span> 10× PZT (80×33×0,6 mm) Anlık Gerinim</div>
+            <div><span class="text-rose-400 font-semibold">Merkez Silindir İçi:</span> Yaylı 'Kalp Masajı' Salınım Kütlesi (0,12 kg)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Sidebar -->
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5">
+        <h2 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Su Tüneli &amp; Mekanizma Parametreleri</h2>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="inp-u" class="text-slate-300 font-medium">Su Akıntı Hızı (U)</label>
+            <span id="lbl-u" class="mono text-cyan-400 font-semibold">0,60 m/s</span>
+          </div>
+          <input id="inp-u" type="range" min="0.15" max="1.30" step="0.05" value="0.60" class="w-full">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="inp-st" class="text-slate-300 font-medium">Strouhal Sayısı (St = f·A/U)</label>
+            <span id="lbl-st" class="mono text-teal-400 font-semibold">0,30 (Optimum LEV)</span>
+          </div>
+          <input id="inp-st" type="range" min="0.00" max="0.55" step="0.02" value="0.30" class="w-full">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="inp-rl" class="text-slate-300 font-medium">Yük Direnci (R_L)</label>
+            <span id="lbl-rl" class="mono text-rose-400 font-semibold">6,3 kΩ</span>
+          </div>
+          <input id="inp-rl" type="range" min="0.5" max="150.0" step="0.5" value="6.3" class="w-full">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="sel-mode" class="block text-[11px] text-slate-400 mb-1">Birim Uyarım Düzeni</label>
+            <select id="sel-mode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="M4" selected>M4: Hibrit Kütle + Kök (8V)</option>
+              <option value="M3">M3: Yaylı Kütle ('Kalp Masajı')</option>
+              <option value="M2">M2: Yalnız Kanat Kök Eğilme</option>
+              <option value="M1">M1: Statik Tampon Baskı</option>
+            </select>
+          </div>
+          <div>
+            <label for="sel-rect" class="block text-[11px] text-slate-400 mb-1">Doğrultucu Köprü</label>
+            <select id="sel-rect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="schottky" selected>1N5819 Schottky (0,56V)</option>
+              <option value="silicon">1N4007 Silikon (1,40V)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="inp-explode" class="text-slate-400">Patlatılmış Montaj</label>
+              <span id="lbl-explode" class="mono text-slate-300">%0</span>
+            </div>
+            <input id="inp-explode" type="range" min="0" max="100" step="5" value="0" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="inp-cut" class="text-slate-400">Gövde Şeffaflık / Kesit</label>
+              <span id="lbl-cut" class="mono text-slate-300">%35</span>
+            </div>
+            <input id="inp-cut" type="range" min="10" max="95" step="5" value="35" class="w-full">
+          </div>
+        </div>
+
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 mt-auto">
+          <div class="font-semibold text-rose-300">Deneysel &amp; Sayısal Karşılaştırma Özeti</div>
+          <div id="live-note" class="text-slate-300 leading-relaxed">St = 0,30 esnek vatoz yüzgeci, St = 0 rijit levhaya göre kök eğilme momentini +%104,4 artırır; 1000 µF bara 1,66 s içinde 3,30 V MCU eşiğine ulaşır.</div>
+          <div class="pt-1 flex gap-2">
+            <button type="button" id="btn-export-csv1" class="flex-1 bg-rose-700 hover:bg-rose-600 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition">Deney CSV İndir</button>
+            <button type="button" id="btn-opt-match" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-1.5 px-3 rounded-lg text-xs transition">R_opt Eşle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ELECTROMECHANICAL IMPEDANCE & RECTIFIER -->
+    <section id="panel-elec" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-white">A. Sodano Kapasitif Empedans Eşleme Eğrisi P(R_L)</h2>
+          <span class="text-[11px] mono text-emerald-400">Analitik fark &lt; 10⁻¹⁵ mW</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="chart-impedance"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-white">B. PZT Açık Devre AC vs. Tam Dalga Doğrultulmuş Dalga</h2>
+          <span id="lbl-charge-time" class="text-[11px] mono text-amber-400">3,3V Şarj: 1,66 s</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="chart-waveform"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-white">Fiziksel Birim Hücre (80×33×0,6 mm PZT) ve Dört Uyarım Rejimi Ölçüm/Model Tablosu</h3>
+          <button type="button" id="btn-export-csv2" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Empedans Tarama CSV İndir</button>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-rose-900/70 text-white">
+              <th class="p-2.5 rounded-tl-lg">Uyarım Düzeni</th>
+              <th class="p-2.5">Mekanik Yapı</th>
+              <th class="p-2.5 text-right">Tepe Gerilim (V)</th>
+              <th class="p-2.5 text-right">Sürekli Ort. (V)</th>
+              <th class="p-2.5 text-right">Kısa Devre Akımı (mA)</th>
+              <th class="p-2.5 rounded-tr-lg">Deneysel Gözlem</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800 text-slate-300">
+            <tr><td class="p-2.5 font-semibold">M1: Statik Tampon</td><td class="p-2.5">Sabit tamponlu tek yönlü baskı</td><td class="p-2.5 text-right mono">2,60 V</td><td class="p-2.5 text-right mono">1,15 V</td><td class="p-2.5 text-right mono">0,85 mA</td><td class="p-2.5">Hızlı sönüm, LED sönük</td></tr>
+            <tr><td class="p-2.5 font-semibold">M2: Yalnız Kök Eğilme</td><td class="p-2.5">1–2 Hz düşük frekanslı kanat eğilmesi</td><td class="p-2.5 text-right mono">4,85 V</td><td class="p-2.5 text-right mono">2,75 V</td><td class="p-2.5 text-right mono">1,65 mA</td><td class="p-2.5">Yüksek iç reaktans (R_opt = 230 kΩ)</td></tr>
+            <tr><td class="p-2.5 font-semibold">M3: Yaylı Tekerlekli Kütle</td><td class="p-2.5">Asimetrik çift yaylı 'kalp masajı' köprüsü</td><td class="p-2.5 text-right mono">7,40 V</td><td class="p-2.5 text-right mono">4,35 V</td><td class="p-2.5 text-right mono">2,70 mA</td><td class="p-2.5">Çift darbeli kararlı salınım</td></tr>
+            <tr class="bg-emerald-950/30 text-emerald-200"><td class="p-2.5 font-bold">M4: Hibrit Merkez + Yay Altı</td><td class="p-2.5">Merkez kütle + yay altı + kanat kökü PZT</td><td class="p-2.5 text-right mono font-bold">8,00 V</td><td class="p-2.5 text-right mono font-bold">4,72 V (4–5 V)</td><td class="p-2.5 text-right mono font-bold">3,00 mA (1–3 mA)</td><td class="p-2.5 font-semibold">Multimetre doğrulamalı kesintisiz LED</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOM .STL WATER / WIND TUNNEL -->
+    <section id="panel-stl" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60">
+          <span class="text-xs font-semibold text-slate-200">Serbest 3B .STL Akış Tüneli (Binary / ASCII .STL Yükleyici — Kanat, Yüzgeç, Gövde, Spoiler)</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="btn-preset-wing" class="text-[11px] px-2.5 py-1 rounded bg-teal-800/80 hover:bg-teal-700 text-white">Vatoz Yüzgeci</button>
+            <button type="button" id="btn-preset-hull" class="text-[11px] px-2.5 py-1 rounded bg-sky-800/80 hover:bg-sky-700 text-white">Akrilik Gövde</button>
+            <button type="button" id="btn-preset-foil" class="text-[11px] px-2.5 py-1 rounded bg-rose-800/80 hover:bg-rose-700 text-white">Hidrofil / Spoiler</button>
+          </div>
+        </div>
+        <div id="stl-three-container" class="relative w-full h-[390px] sm:h-[440px] bg-slate-950"></div>
+      </div>
+
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3.5">
+        <h2 class="text-sm font-bold text-white border-b border-slate-800 pb-2">Kendi .STL Parçanı Test Et</h2>
+        <label class="block border-2 border-dashed border-slate-700 hover:border-rose-500 rounded-xl p-3 text-center cursor-pointer bg-slate-950/60 transition">
+          <span class="block text-xs font-semibold text-rose-300">.STL Dosyası Seç (Binary veya ASCII)</span>
+          <span id="stl-filename" class="block text-[11px] text-slate-400 mt-0.5">Varsayılan: 03_Sol_Biyomimetik_Vatoz_Yuzgeci.stl</span>
+          <input id="inp-stl-file" type="file" accept=".stl" class="hidden">
+        </label>
+
+        <div>
+          <label for="sel-fluid" class="block text-xs text-slate-300 mb-1">Akışkan Ortamı (Yoğunluk ρ)</label>
+          <select id="sel-fluid" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="1025" selected>Deniz Suyu (ρ = 1025 kg/m³)</option>
+            <option value="998">Tatlı Su Tankı (ρ = 998 kg/m³)</option>
+            <option value="1.225">Rüzgâr Tüneli Hava (ρ = 1,225 kg/m³)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="inp-stl-u" class="text-slate-300">Akış Hızı (U)</label>
+            <span id="lbl-stl-u" class="mono text-cyan-400 font-semibold">0,60 m/s</span>
+          </div>
+          <input id="inp-stl-u" type="range" min="0.2" max="25.0" step="0.2" value="0.6" class="w-full">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="inp-aoa" class="text-slate-300">Hücum Açısı (α)</label>
+            <span id="lbl-aoa" class="mono text-amber-400 font-semibold">12°</span>
+          </div>
+          <input id="inp-aoa" type="range" min="-20" max="25" step="1" value="12" class="w-full">
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5 mono">
+          <div class="flex justify-between"><span class="text-slate-400">Ölçü (X×Y×Z):</span><span id="stl-dims" class="text-slate-200">210×175×8 mm</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Üçgen Sayısı:</span><span id="stl-tris" class="text-slate-200">2.980</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Dinamik Basınç q:</span><span id="stl-q" class="text-cyan-400">184,5 Pa</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Tahmini Kaldırma/Yük:</span><span id="stl-lift" class="text-emerald-400">5,42 N</span></div>
+          <div class="flex justify-between"><span class="text-slate-400"> Tahmini Sürükleme:</span><span id="stl-drag" class="text-rose-400">0,94 N</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MONTE CARLO GUM & OPENFOAM / ANSYS CASE EXPORT -->
+    <section id="panel-mc" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-white">Canlı Monte Carlo GUM Belirsizlik Simülatörü (10× PZT Net DC Güç)</h2>
+          <button type="button" id="btn-run-mc" class="bg-rose-700 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Simülasyonu Çalıştır</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label for="sel-mc-n" class="block text-[11px] text-slate-400 mb-1">Örneklem Sayısı (N)</label>
+            <select id="sel-mc-n" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200">
+              <option value="2000">N = 2.000</option>
+              <option value="5000">N = 5.000</option>
+              <option value="10000" selected>N = 10.000 (Rapor)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inp-tol-u" class="block text-[11px] text-slate-400 mb-1">Akıntı Çalkantısı (±%)</label>
+            <input id="inp-tol-u" type="number" min="1" max="25" step="0.5" value="7.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 mono">
+          </div>
+          <div>
+            <label for="inp-tol-cp" class="block text-[11px] text-slate-400 mb-1">PZT Kapasitans Tol. (±%)</label>
+            <input id="inp-tol-cp" type="number" min="1" max="25" step="0.5" value="8.0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 mono">
+          </div>
+        </div>
+
+        <div class="relative h-72 w-full">
+          <canvas id="chart-mc"></canvas>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs mono bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div><span class="text-slate-400 block text-[10px]">Ortalama ± SS</span><span id="mc-mean" class="text-emerald-400 font-bold">1,14 ± 0,37 mW</span></div>
+          <div><span class="text-slate-400 block text-[10px]">%95 Güven Aralığı</span><span id="mc-ci" class="text-amber-400 font-bold">[0,56 ; 2,01] mW</span></div>
+          <div><span class="text-slate-400 block text-[10px]">60s IoT Karşılama</span><span id="mc-pass" class="text-cyan-400 font-bold">%84,2 (&gt;0,77 mW)</span></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+        <h2 class="text-sm font-bold text-white">OpenFOAM (pimpleFoam) Sınır Koşulu Üreteci &amp; Doğrulanmış Bütçe</h2>
+        <p class="text-xs text-slate-400">Seçili akıntı hızı U ve Strouhal sayısına göre gerçek OpenFOAM <span class="mono text-slate-200">0/U</span> ve dinamik ağ <span class="mono text-slate-200">dynamicMeshDict</span> sözlüğünü üretir.</p>
+        <pre id="openfoam-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] mono text-emerald-300 overflow-x-auto h-56 leading-relaxed"></pre>
+        <div class="flex gap-2">
+          <button type="button" id="btn-dl-foam" class="flex-1 bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold py-2 px-3 rounded-lg">OpenFOAM Sözlüğü İndir (.txt)</button>
+          <button type="button" id="btn-copy-foam" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs py-2 px-3 rounded-lg">Kopyala</button>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+          <div class="font-semibold text-white">Doğrulanmış İki Prototip Malzeme Bütçesi (BOM)</div>
+          <div class="flex justify-between text-slate-300"><span>1. Tekil Su Altı Prototipi (16 Kalem):</span><span class="mono font-bold text-teal-400">6.355,00 TL</span></div>
+          <div class="flex justify-between text-slate-300"><span>2. Çift Üniteli Su Tankı STEM Seti:</span><span class="mono font-bold text-rose-400">14.456,00 TL</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // Grounded State & Physics Engine (PiezoWattoz 2204-A Verified Model)
+    // =========================================================================
+    const state = {
+      activeTab: 'stingray',
+      playing: true,
+      U: 0.60,
+      St: 0.30,
+      RL_kOhm: 6.3,
+      mode: 'M4',
+      rectifier: 'schottky',
+      explode: 0,
+      cutOpacity: 0.35,
+      stlFluidRho: 1025.0,
+      stlU: 0.60,
+      stlAoA: 12.0,
+      stlDims: [210, 175, 8],
+      stlTris: 2980
+    };
+
+    const MODE_PARAMS = {
+      M1: { vBase: 2.60, fEffBase: 4.0, label: 'M1 Statik Tampon' },
+      M2: { vBase: 4.85, fEffBase: 6.0, label: 'M2 Yalnız Kök Eğilme' },
+      M3: { vBase: 7.40, fEffBase: 19.0, label: 'M3 Yaylı Tekerlekli Kütle' },
+      M4: { vBase: 6.20, vBenchPeak: 8.00, fEffBase: 22.0, label: 'M4 Hibrit Kütle + Kök' }
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function computePhysics() {
+      const rho = 1025.0;
+      const q = 0.5 * rho * state.U * state.U;
+      // Strouhal efficiency factor peaking at St = 0.30 (Triantafyllou 1995)
+      const stGain = state.St <= 0.01 ? 0.489 : (0.489 + 0.511 * Math.exp(-Math.pow((state.St - 0.30) / 0.16, 2)));
+      const cLiftEff = 0.94 * stGain;
+      const F_wing = q * 0.032 * cLiftEff; // 5.55 N at U=0.60, St=0.30; 2.716 N at St=0
+      const M_root = F_wing * 0.078;       // 0.4329 N.m at U=0.60, St=0.30
+
+      const mp = MODE_PARAMS[state.mode] || MODE_PARAMS.M4;
+      const Cp_eq = 10 * 115e-9; // 1.15 uF (10 parallel 80x33x0.6 mm PZT plates)
+      const f_eff = Math.max(1.5, mp.fEffBase * (state.U / 0.60) * (0.55 + 0.45 * stGain));
+      const omega = 2 * Math.PI * f_eff;
+      const R_opt_kOhm = (1.0 / (omega * Cp_eq)) / 1000.0;
+
+      // Array effective AC amplitude & single-cell peak bench reference
+      const v_arr_amp = Math.min(8.0, mp.vBase * Math.pow(state.U / 0.60, 1.10) * (0.55 + 0.45 * stGain));
+      const v_cell_peak = Math.min(8.0, (state.mode === 'M4' ? 8.0 : mp.vBase) * Math.pow(state.U / 0.60, 0.85));
+      const twoVd = state.rectifier === 'schottky' ? 0.56 : 1.40;
+      const rectFactor = Math.pow(Math.max(0.15, (v_arr_amp - twoVd) / Math.max(0.5, v_arr_amp)), 2) / Math.pow((6.20 - 0.56) / 6.20, 2);
+
+      const I0 = omega * Cp_eq * v_arr_amp;
+      const RL = state.RL_kOhm * 1000.0;
+      const P_ac_mW = 1e3 * 0.5 * (I0 * I0 * RL) / (1.0 + Math.pow(omega * Cp_eq * RL, 2)) * rectFactor;
+      const P_opt_mW = 1e3 * 0.25 * omega * Cp_eq * v_arr_amp * v_arr_amp * rectFactor;
+
+      const v_dc_avg = Math.max(0.0, v_cell_peak * 0.64 - twoVd * 0.65);
+      // Structural root PZT stress (18.4 MPa at M_root = 1.2024 N.m -> U=1.0 m/s)
+      const sigma_pzt = 18.4 * (M_root / 1.2024);
+      const sf = Math.min(25.0, 45.0 / Math.max(0.4, sigma_pzt));
+      const t_charge = Math.max(0.45, 1.66 * (1.528 / Math.max(0.12, P_ac_mW)));
+
+      return { q, F_wing, M_root, stGain, Cp_eq, f_eff, omega, R_opt_kOhm, v_arr_amp, v_cell_peak, v_dc_avg, twoVd, I0, P_ac_mW, P_opt_mW, sigma_pzt, sf, t_charge };
+    }
+
+    function fmtTR(num, dec) {
+      return Number(num).toFixed(dec).replace('.', ',');
+    }
+
+    function updateKPIs() {
+      const p = computePhysics();
+      document.getElementById('kpi-q').textContent = fmtTR(p.q, 1) + ' Pa';
+      document.getElementById('kpi-u-sub').textContent = 'U = ' + fmtTR(state.U, 2) + ' m/s | St = ' + fmtTR(state.St, 2);
+      document.getElementById('kpi-moment').textContent = fmtTR(p.M_root, 4) + ' N·m';
+      const gainVsRigid = ((p.M_root / Math.max(0.01, 0.5 * 1025 * state.U * state.U * 0.032 * 0.46 * 0.078)) - 1) * 100;
+      document.getElementById('kpi-force-sub').textContent = 'F = ' + fmtTR(p.F_wing, 2) + ' N (' + (gainVsRigid >= 0 ? '+' : '') + fmtTR(gainVsRigid, 0) + '%)';
+      document.getElementById('kpi-voc').textContent = fmtTR(p.v_cell_peak, 2) + ' V tepe';
+      document.getElementById('kpi-vavg-sub').textContent = 'Doğrultulmuş ort: ' + fmtTR(p.v_dc_avg, 2) + ' V';
+      document.getElementById('kpi-ropt').textContent = fmtTR(p.R_opt_kOhm, 2) + ' kΩ';
+      document.getElementById('kpi-power').textContent = fmtTR(p.P_ac_mW, 3) + ' mW';
+      document.getElementById('kpi-rect-sub').textContent = state.rectifier === 'schottky' ? '1N5819 Schottky (2Vd=0,56V)' : '1N4007 Silikon (2Vd=1,40V)';
+      document.getElementById('kpi-sf').textContent = 'SF = ' + fmtTR(p.sf, 2);
+      document.getElementById('kpi-stress-sub').textContent = 'σ_PZT = ' + fmtTR(p.sigma_pzt, 1) + ' MPa < 45 MPa';
+      document.getElementById('lbl-charge-time').textContent = '1000 µF 3,3V Şarj: ' + fmtTR(p.t_charge, 2) + ' s';
+
+      document.getElementById('live-note').textContent =
+        'Seçili R_L = ' + fmtTR(state.RL_kOhm, 1) + ' kΩ yükte 10× PZT dizisi ' + fmtTR(p.P_ac_mW, 3) +
+        ' mW güç üretir (Optimum R_opt = ' + fmtTR(p.R_opt_kOhm, 2) + ' kΩ → ' + fmtTR(p.P_opt_mW, 3) +
+        ' mW). 60 s görev döngülü ESP32 telemetrisi (0,77 mW): ' + (p.P_ac_mW >= 0.77 ? 'KARŞILANIYOR.' : 'Akıntı/empedans artırılmalı.');
+
+      updateOpenFoamText(p);
+      if (state.activeTab === 'elec') updateElecCharts(p);
+    }
+
+    // =========================================================================
+    // TAB 1: Three.js 3D Stingray + Spring-Mass + Streamlines Scene
+    // =========================================================================
+    let scene, camera, renderer, wingLeftGeo, wingRightGeo, cylMat, massGroup, pztMeshes = [], streamParticles;
+    let wingBasePosL = null, wingBasePosR = null;
+    let camTheta = -0.85, camPhi = 0.52, camDist = 470, isDragging = false, prevMouse = { x: 0, y: 0 };
+
+    function initMainThree() {
+      const container = document.getElementById('three-container');
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 440;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, w / h, 1, 2500);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const dir1 = new THREE.DirectionalLight(0xbae6fd, 0.95);
+      dir1.position.set(220, 320, 180);
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0xfda4af, 0.45);
+      dir2.position.set(-200, -120, -150);
+      scene.add(dir2);
+
+      // Subtle seabed grid
+      const grid = new THREE.GridHelper(620, 24, 0x1e3a5f, 0x0f172a);
+      grid.position.y = -85;
+      scene.add(grid);
+
+      // Central Acrylic Cylinder (Ø70 x 220 mm along X)
+      const cylGeo = new THREE.CylinderGeometry(35, 35, 220, 40, 1, false);
+      cylGeo.rotateZ(Math.PI / 2);
+      cylMat = new THREE.MeshPhysicalMaterial({
+        color: 0x60a5fa, transparent: true, opacity: state.cutOpacity, roughness: 0.15, metalness: 0.05, depthWrite: false
+      });
+      const cylMesh = new THREE.Mesh(cylGeo, cylMat);
+      cylMesh.name = 'hull';
+      scene.add(cylMesh);
+
+      // Internal 'Kalp Masajı' Spring-Mass Bridge + 2 Brass Weights
+      massGroup = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(72, 10, 36), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35 }));
+      const w1 = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 14, 24), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.75, roughness: 0.25 }));
+      w1.position.set(-18, 12, 0);
+      const w2 = w1.clone();
+      w2.position.set(18, 12, 0);
+      const roller = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 32, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+      roller.rotateX(Math.PI / 2);
+      roller.position.set(0, -9, 0);
+      massGroup.add(deck, w1, w2, roller);
+      scene.add(massGroup);
+
+      // Build Parametric Stingray Pectoral Wings (Left z<0, Right z>0 in Three.js Y-up coords: X=chord, Z=span, Y=vertical!)
+      function createWingGeo(signZ) {
+        const segX = 34, segZ = 28;
+        const geo = new THREE.PlaneGeometry(240, 175, segX, segZ);
+        geo.rotateX(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x0 = pos.getX(i); // -120..120
+          const zRaw = pos.getZ(i); // -87.5..87.5
+          const s = (zRaw + 87.5) / 175.0; // 0 at root -> 1 at tip
+          const chordScale = Math.max(0.08, 1.0 - 0.84 * Math.pow(s, 1.22));
+          pos.setX(i, x0 * chordScale);
+          pos.setZ(i, signZ * (35.0 + s * 175.0));
+          pos.setY(i, 0);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      wingLeftGeo = createWingGeo(-1);
+      wingRightGeo = createWingGeo(1);
+      wingBasePosL = new Float32Array(wingLeftGeo.attributes.position.array);
+      wingBasePosR = new Float32Array(wingRightGeo.attributes.position.array);
+
+      const wingMat = new THREE.MeshStandardMaterial({
+        color: 0x0d9488, roughness: 0.28, metalness: 0.12, side: THREE.DoubleSide
+      });
+      const wingL = new THREE.Mesh(wingLeftGeo, wingMat);
+      const wingR = new THREE.Mesh(wingRightGeo, wingMat);
+      wingL.name = 'wingL';
+      wingR.name = 'wingR';
+      scene.add(wingL, wingR);
+
+      // 10x PZT Ceramic Plates (80x33 mm: 4 left root, 4 right root, 2 internal center)
+      const pztGeo = new THREE.BoxGeometry(33, 2.2, 80);
+      [-66, -22, 22, 66].forEach((px) => {
+        [-1, 1].forEach((sz) => {
+          const mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x7f1021, emissiveIntensity: 0.25, metalness: 0.5, roughness: 0.25 });
+          const m = new THREE.Mesh(pztGeo, mat);
+          m.userData = { baseX: px, signZ: sz, isRoot: true };
+          m.position.set(px, 3, sz * 76);
+          scene.add(m);
+          pztMeshes.push(m);
+        });
+      });
+      // 2 Center PZT plates under roller
+      [-32, 32].forEach((px) => {
+        const mat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x991b1b, emissiveIntensity: 0.35, metalness: 0.5 });
+        const m = new THREE.Mesh(new THREE.BoxGeometry(58, 2.2, 30), mat);
+        m.userData = { baseX: px, signZ: 0, isRoot: false };
+        m.position.set(px, -17, 0);
+        scene.add(m);
+        pztMeshes.push(m);
+      });
+
+      // Tail stabilizer
+      const tail = new THREE.Mesh(new THREE.BoxGeometry(105, 8, 6), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      tail.position.set(-158, 0, 0);
+      tail.name = 'tail';
+      scene.add(tail);
+
+      // Underwater flow streamlines particles
+      const nPart = 260;
+      const pGeo = new THREE.BufferGeometry();
+      const pArr = new Float32Array(nPart * 3);
+      for (let i = 0; i < nPart; i++) {
+        pArr[i * 3] = (Math.random() - 0.5) * 560;
+        pArr[i * 3 + 1] = (Math.random() - 0.5) * 110;
+        pArr[i * 3 + 2] = (Math.random() - 0.5) * 440;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+      streamParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 3.4, transparent: true, opacity: 0.78 }));
+      scene.add(streamParticles);
+
+      // Orbit drag & wheel controls
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      dom.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        camTheta -= (e.clientX - prevMouse.x) * 0.008;
+        camPhi = Math.max(0.12, Math.min(1.42, camPhi + (e.clientY - prevMouse.y) * 0.008));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camDist = Math.max(220, Math.min(820, camDist + e.deltaY * 0.35));
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const nw = container.clientWidth || 720;
+        const nh = container.clientHeight || 440;
+        camera.aspect = nw / nh;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+        if (stlRenderer && stlCamera) {
+          const sc = document.getElementById('stl-three-container');
+          if (sc && sc.clientWidth > 0) {
+            stlCamera.aspect = sc.clientWidth / sc.clientHeight;
+            stlCamera.updateProjectionMatrix();
+            stlRenderer.setSize(sc.clientWidth, sc.clientHeight);
+          }
+        }
+      });
+    }
+
+    let simTime = 0;
+    function animateMain() {
+      requestAnimationFrame(animateMain);
+      if (state.playing) simTime += 0.025;
+
+      if (renderer && scene && camera) {
+        camera.position.set(
+          camDist * Math.sin(camPhi) * Math.cos(camTheta),
+          camDist * Math.cos(camPhi),
+          camDist * Math.sin(camPhi) * Math.sin(camTheta)
+        );
+        camera.lookAt(0, 0, 0);
+
+        const ex = state.explode * 0.65;
+        cylMat.opacity = state.cutOpacity;
+        const hull = scene.getObjectByName('hull');
+        if (hull) hull.position.y = ex * 0.85;
+
+        const freq = Math.max(0.25, (state.St * state.U) / 0.128);
+        const omegaVis = 2 * Math.PI * Math.min(2.6, freq);
+        const waveAmp = state.St < 0.01 ? 0.0 : (36.0 * Math.min(1.35, 0.55 + state.U * 0.7));
+
+        // Deform left & right pectoral wings with traveling rajiform wave
+        [[wingLeftGeo, wingBasePosL, -1], [wingRightGeo, wingBasePosR, 1]].forEach(([geo, base, sz]) => {
+          const pos = geo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const bx = base[i * 3];
+            const bz = base[i * 3 + 2];
+            const s = (Math.abs(bz) - 35.0) / 175.0;
+            const yWave = waveAmp * Math.pow(Math.max(0, s), 1.18) * Math.sin(0.024 * bx - omegaVis * simTime);
+            pos.setY(i, yWave);
+            pos.setZ(i, bz + sz * ex * 0.7);
+          }
+          pos.needsUpdate = true;
+          geo.computeVertexNormals();
+        });
+
+        // Animate internal 'kalp masajı' spring-wheeled mass oscillating back and forth
+        const massX = 34.0 * Math.sin(omegaVis * simTime);
+        massGroup.position.set(massX, -ex * 0.25, 0);
+        massGroup.rotation.z = 0.09 * Math.cos(omegaVis * simTime);
+
+        // Animate PZT strain glow & root kinematics
+        pztMeshes.forEach((m) => {
+          const u = m.userData;
+          if (u.isRoot) {
+            const phase = Math.sin(0.024 * u.baseX - omegaVis * simTime);
+            m.position.y = 4.0 + 7.5 * phase + ex * 0.35;
+            m.position.z = u.signZ * (76.0 + ex * 0.7);
+            m.rotation.x = u.signZ * 0.14 * phase;
+            m.material.emissiveIntensity = 0.18 + 0.75 * Math.abs(phase) * Math.min(1.3, state.U);
+          } else {
+            const dist = Math.abs(massX - u.baseX);
+            const pulse = Math.exp(-(dist * dist) / 260.0);
+            m.position.y = -17.0 - ex * 0.5;
+            m.material.emissiveIntensity = 0.2 + 0.9 * pulse;
+          }
+        });
+
+        // Move flow streamlines from +X (bow) toward -X (wake) with LEV swirl
+        const pPos = streamParticles.geometry.attributes.position;
+        const stepFlow = (1.6 + state.U * 5.2) * (state.playing ? 1 : 0);
+        for (let i = 0; i < pPos.count; i++) {
+          let px = pPos.getX(i) - stepFlow;
+          let py = pPos.getY(i);
+          const pz = pPos.getZ(i);
+          if (px < -280) px = 280;
+          if (Math.abs(pz) > 35 && Math.abs(pz) < 210 && Math.abs(px) < 130) {
+            py += 0.9 * Math.sin(0.03 * px - omegaVis * simTime);
+          }
+          pPos.setX(i, px);
+          pPos.setY(i, Math.max(-75, Math.min(75, py)));
+        }
+        pPos.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      if (stlRenderer && stlScene && stlCamera && state.activeTab === 'stl') {
+        if (stlMesh) {
+          stlMesh.rotation.z = THREE.MathUtils.degToRad(state.stlAoA);
+          if (state.playing) stlMesh.rotation.y += 0.004;
+        }
+        stlRenderer.render(stlScene, stlCamera);
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: Chart.js Impedance & Rectifier Waveform Charts
+    // =========================================================================
+    let chartImp = null, chartWave = null, chartMC = null;
+
+    function initElecCharts() {
+      const ctx1 = document.getElementById('chart-impedance').getContext('2d');
+      chartImp = new Chart(ctx1, {
+        type: 'line',
+        data: { labels: [], datasets: [
+          { label: '10× PZT Ortalama Güç P(R_L) [mW]', data: [], borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,0.16)', fill: true, tension: 0.28, pointRadius: 0 },
+          { label: 'Seçili R_L ve R_opt Noktaları', data: [], borderColor: '#f43f5e', backgroundColor: '#f43f5e', pointRadius: 6, showLine: false }
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { color: 'rgba(148,163,184,0.12)' }, title: { display: true, text: 'Yük Direnci R_L (kΩ)', color: '#cbd5e1' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' }, title: { display: true, text: 'Güç P (mW)', color: '#cbd5e1' } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('chart-waveform').getContext('2d');
+      chartWave = new Chart(ctx2, {
+        type: 'line',
+        data: { labels: [], datasets: [
+          { label: 'Birim Hücre Açık Devre AC V_oc(t) [V]', data: [], borderColor: '#64748b', borderDash: [4, 3], tension: 0.25, pointRadius: 0 },
+          { label: 'Tam Dalga Doğrultulmuş V_rect(t) [V]', data: [], borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.14)', fill: true, tension: 0.25, pointRadius: 0 }
+        ]},
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { color: 'rgba(148,163,184,0.12)' }, title: { display: true, text: 'Zaman t (s)', color: '#cbd5e1' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' }, title: { display: true, text: 'Gerilim (V)', color: '#cbd5e1' } }
+          }
+        }
+      });
+    }
+
+    function updateElecCharts(p) {
+      if (!chartImp || !chartWave) return;
+      const rGrid = [];
+      const pVals = [];
+      const markers = [];
+      const rectFactor = Math.pow(Math.max(0.15, (p.v_arr_amp - p.twoVd) / Math.max(0.5, p.v_arr_amp)), 2) / Math.pow((6.20 - 0.56) / 6.20, 2);
+
+      for (let i = 0; i <= 60; i++) {
+        const rk = 0.5 * Math.pow(300.0, i / 60.0);
+        const rl = rk * 1000.0;
+        const pw = 1e3 * 0.5 * (p.I0 * p.I0 * rl) / (1.0 + Math.pow(p.omega * p.Cp_eq * rl, 2)) * rectFactor;
+        rGrid.push(rk.toFixed(1));
+        pVals.push(Number(pw.toFixed(4)));
+        if (Math.abs(rk - state.RL_kOhm) < rk * 0.08 || Math.abs(rk - p.R_opt_kOhm) < rk * 0.08) {
+          markers.push(Number(pw.toFixed(4)));
+        } else {
+          markers.push(null);
+        }
+      }
+      chartImp.data.labels = rGrid;
+      chartImp.data.datasets[0].data = pVals;
+      chartImp.data.datasets[1].data = markers;
+      chartImp.update('none');
+
+      const tLabels = [], vAc = [], vRect = [];
+      const fWave = Math.max(0.4, (state.St * state.U) / 0.128);
+      for (let k = 0; k <= 90; k++) {
+        const t = (k / 90.0) * 2.0;
+        const raw = p.v_cell_peak * Math.sin(2 * Math.PI * fWave * t) * (0.88 + 0.12 * Math.cos(4 * Math.PI * fWave * t));
+        const rc = Math.max(0.0, Math.abs(raw) - p.twoVd);
+        tLabels.push(t.toFixed(2));
+        vAc.push(Number(raw.toFixed(3)));
+        vRect.push(Number(rc.toFixed(3)));
+      }
+      chartWave.data.labels = tLabels;
+      chartWave.data.datasets[0].data = vAc;
+      chartWave.data.datasets[1].data = vRect;
+      chartWave.update('none');
+    }
+
+    // =========================================================================
+    // TAB 3: Custom .STL Binary & ASCII Loader + Hydro/Aero Force Calculator
+    // =========================================================================
+    let stlScene = null, stlCamera = null, stlRenderer = null, stlMesh = null;
+
+    function initStlThree() {
+      const container = document.getElementById('stl-three-container');
+      const w = container.clientWidth || 700;
+      const h = container.clientHeight || 420;
+      stlScene = new THREE.Scene();
+      stlCamera = new THREE.PerspectiveCamera(42, w / h, 1, 3000);
+      stlCamera.position.set(220, 165, 250);
+      stlCamera.lookAt(0, 0, 0);
+
+      stlRenderer = new THREE.WebGLRenderer({ antialias: true });
+      stlRenderer.setSize(w, h);
+      container.appendChild(stlRenderer.domElement);
+
+      stlScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const dl = new THREE.DirectionalLight(0x38bdf8, 1.0);
+      dl.position.set(200, 300, 180);
+      stlScene.add(dl);
+      stlScene.add(new THREE.GridHelper(460, 18, 0x334155, 0x0f172a));
+
+      loadPresetStl('wing');
+    }
+
+    function setStlGeometry(geo, label, dimsOverride) {
+      geo.computeBoundingBox();
+      geo.center();
+      geo.computeVertexNormals();
+      const bb = geo.boundingBox;
+      const dx = Math.max(1, bb.max.x - bb.min.x);
+      const dy = Math.max(1, bb.max.y - bb.min.y);
+      const dz = Math.max(1, bb.max.z - bb.min.z);
+      const maxDim = Math.max(dx, dy, dz);
+      const scale = 170.0 / maxDim;
+
+      if (stlMesh) stlScene.remove(stlMesh);
+      stlMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x14b8a6, metalness: 0.25, roughness: 0.32, side: THREE.DoubleSide }));
+      stlMesh.scale.set(scale, scale, scale);
+      stlScene.add(stlMesh);
+
+      state.stlDims = dimsOverride || [Math.round(dx), Math.round(dz), Math.round(dy)];
+      state.stlTris = geo.index ? Math.round(geo.index.count / 3) : Math.round(geo.attributes.position.count / 3);
+      document.getElementById('stl-filename').textContent = 'Aktif: ' + label;
+      updateStlMetrics();
+    }
+
+    function loadPresetStl(kind) {
+      if (!stlScene) return;
+      if (kind === 'wing') {
+        const g = wingRightGeo.clone();
+        setStlGeometry(g, '03_Sol_Biyomimetik_Vatoz_Yuzgeci.stl', [210, 175, 8]);
+      } else if (kind === 'hull') {
+        const g = new THREE.CylinderGeometry(35, 35, 210, 48);
+        g.rotateZ(Math.PI / 2);
+        setStlGeometry(g, '01_Merkez_Silindir_Govde_ve_Kanat_Rayi.stl', [210, 70, 70]);
+      } else {
+        const g = new THREE.BoxGeometry(95, 12, 230, 16, 2, 16);
+        setStlGeometry(g, 'Referans_Hidrofil_Spoiler_Kanadi.stl', [95, 230, 12]);
+      }
+    }
+
+    function parseStlBuffer(buf) {
+      const dv = new DataView(buf);
+      if (buf.byteLength > 84) {
+        const nTri = dv.getUint32(80, true);
+        if (84 + nTri * 50 === buf.byteLength) {
+          const verts = new Float32Array(nTri * 9);
+          let off = 84;
+          for (let i = 0; i < nTri; i++) {
+            off += 12; // skip normal
+            for (let k = 0; k < 9; k++) {
+              verts[i * 9 + k] = dv.getFloat32(off, true);
+              off += 4;
+            }
+            off += 2;
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          return geo;
+        }
+      }
+      // ASCII STL fallback
+      const txt = new TextDecoder().decode(buf);
+      const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
+      const arr = [];
+      let m;
+      while ((m = re.exec(txt)) !== null) {
+        arr.push(parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]));
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(arr), 3));
+      return geo;
+    }
+
+    function updateStlMetrics() {
+      const [lx, ly, lz] = state.stlDims;
+      const areaM2 = Math.max(0.0005, (lx / 1000.0) * (ly / 1000.0) * 0.85);
+      const q = 0.5 * state.stlFluidRho * state.stlU * state.stlU;
+      const rad = (state.stlAoA * Math.PI) / 180.0;
+      const cl = 2 * Math.PI * Math.sin(rad) * 0.62;
+      const cd = 0.045 + 0.85 * Math.pow(Math.sin(rad), 2);
+      const lift = Math.abs(q * areaM2 * cl);
+      const drag = q * areaM2 * cd;
+
+      document.getElementById('stl-dims').textContent = lx + '×' + ly + '×' + lz + ' mm';
+      document.getElementById('stl-tris').textContent = state.stlTris.toLocaleString('tr-TR');
+      document.getElementById('stl-q').textContent = fmtTR(q, 1) + ' Pa';
+      document.getElementById('stl-lift').textContent = fmtTR(lift, 2) + ' N';
+      document.getElementById('stl-drag').textContent = fmtTR(drag, 2) + ' N';
+    }
+
+    // =========================================================================
+    // TAB 4: Monte Carlo GUM Simulator & OpenFOAM Case Dictionary Generator
+    // =========================================================================
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function runMonteCarlo() {
+      const N = parseInt(document.getElementById('sel-mc-n').value, 10) || 10000;
+      const tolU = Math.max(0.5, parseFloat(document.getElementById('inp-tol-u').value) || 7.5) / 100.0;
+      const tolCp = Math.max(0.5, parseFloat(document.getElementById('inp-tol-cp').value) || 8.0) / 100.0;
+      const pBase = computePhysics();
+
+      const samples = new Float64Array(N);
+      let sum = 0, passCount = 0;
+      for (let i = 0; i < N; i++) {
+        const u_i = Math.max(0.08, state.U * (1 + tolU * randNormal()));
+        const cp_i = Math.max(0.2e-6, 1.15e-6 * (1 + tolCp * randNormal()));
+        const feff_i = Math.max(1.0, pBase.f_eff * (u_i / Math.max(0.1, state.U)) * (1 + 0.10 * randNormal()));
+        const voc_i = Math.min(8.2, Math.max(1.2, pBase.v_arr_amp * Math.pow(u_i / Math.max(0.1, state.U), 1.10) * (1 + 0.07 * randNormal())));
+        const vd_i = Math.max(0.12, (pBase.twoVd * 0.5) + 0.025 * randNormal());
+        const veff = Math.max(0.25, voc_i - 2 * vd_i);
+        const pdc = 1e3 * 0.22 * (2 * Math.PI * feff_i) * cp_i * veff * veff;
+        samples[i] = pdc;
+        sum += pdc;
+        if (pdc >= 0.77) passCount++;
+      }
+
+      const mean = sum / N;
+      let varSum = 0;
+      for (let i = 0; i < N; i++) varSum += (samples[i] - mean) * (samples[i] - mean);
+      const sd = Math.sqrt(varSum / N);
+
+      const sorted = Array.from(samples).sort((a, b) => a - b);
+      const ciLow = sorted[Math.floor(N * 0.025)];
+      const ciHigh = sorted[Math.floor(N * 0.975)];
+
+      document.getElementById('mc-mean').textContent = fmtTR(mean, 2) + ' ± ' + fmtTR(sd, 2) + ' mW';
+      document.getElementById('mc-ci').textContent = '[' + fmtTR(ciLow, 2) + ' ; ' + fmtTR(ciHigh, 2) + '] mW';
+      document.getElementById('mc-pass').textContent = '%' + fmtTR((passCount / N) * 100, 1) + ' (>0,77 mW)';
+
+      const bins = 28;
+      const minV = sorted[0], maxV = Math.max(minV + 0.1, sorted[N - 1]);
+      const step = (maxV - minV) / bins;
+      const counts = new Array(bins).fill(0);
+      const labels = [];
+      for (let b = 0; b < bins; b++) labels.push((minV + (b + 0.5) * step).toFixed(2));
+      for (let i = 0; i < N; i++) {
+        const idx = Math.min(bins - 1, Math.floor((samples[i] - minV) / step));
+        counts[idx]++;
+      }
+
+      if (!chartMC) {
+        const ctx = document.getElementById('chart-mc').getContext('2d');
+        chartMC = new Chart(ctx, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Monte Carlo Net DC Güç Frekansı (N=' + N + ')', data: counts, backgroundColor: 'rgba(225,29,72,0.65)', borderColor: '#fb7185', borderWidth: 1 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', maxTicksLimit: 9 }, title: { display: true, text: 'Net Doğrultulmuş DC Güç (mW)', color: '#cbd5e1' } },
+              y: { ticks: { color: '#94a3b8' }, title: { display: true, text: 'Örnek Sayısı', color: '#cbd5e1' } }
+            }
+          }
+        });
+      } else {
+        chartMC.data.labels = labels;
+        chartMC.data.datasets[0].label = 'Monte Carlo Net DC Güç Frekansı (N=' + N + ')';
+        chartMC.data.datasets[0].data = counts;
+        chartMC.update();
+      }
+    }
+
+    function updateOpenFoamText(p) {
+      const fFin = ((state.St * state.U) / 0.128).toFixed(3);
+      const txt =
+`/*--------------------------------*- C++ -*----------------------------------*\\
+  =========                 |  PiezoWattoz Su Alti Hidrodinamik Analiz Sozlugu
+  \\\\      /  F ield         |  Cozucu: pimpleFoam (Hareketli Rajiform Yuzgec)
+   \\\\    /   O peration     |  Akiskan: Deniz suyu (nu = 1.05e-6 m2/s, rho = 1025)
+\\*---------------------------------------------------------------------------*/
+internalField   uniform (${state.U.toFixed(2)} 0 0);
+
+boundaryField {
+    inlet       { type fixedValue; value uniform (${state.U.toFixed(2)} 0 0); }
+    outlet      { type zeroGradient; }
+    vatozKanat  {
+        type            oscillatingDisplacement;
+        amplitude       (0 0.042 0);   // 42 mm yari-genlik (St = ${state.St.toFixed(2)})
+        omega           ${(2 * Math.PI * parseFloat(fFin)).toFixed(3)};       // f_kanat = ${fFin} Hz
+    }
+}
+// Hesaplanan Kok Momenti M_kok = ${p.M_root.toFixed(4)} N.m | R_opt = ${p.R_opt_kOhm.toFixed(2)} kOhm`;
+      const el = document.getElementById('openfoam-box');
+      if (el) el.textContent = txt;
+    }
+
+    function downloadBlob(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(filename + ' indirildi.');
+    }
+
+    function exportExperimentCsv() {
+      const p = computePhysics();
+      const rows = ['R_L_kOhm,U_ms,St,P_10xPZT_mW,M_kok_Nm,V_tepe_V'];
+      for (let i = 0; i <= 40; i++) {
+        const rk = 0.5 * Math.pow(250.0, i / 40.0);
+        const rl = rk * 1000.0;
+        const pw = 1e3 * 0.5 * (p.I0 * p.I0 * rl) / (1.0 + Math.pow(p.omega * p.Cp_eq * rl, 2));
+        rows.push([rk.toFixed(2), state.U.toFixed(2), state.St.toFixed(2), pw.toFixed(5), p.M_root.toFixed(4), p.v_cell_peak.toFixed(2)].join(','));
+      }
+      downloadBlob('PiezoWattoz_Empedans_ve_Akis_Deney_Verisi.csv', rows.join('\n'), 'text/csv;charset=utf-8');
+    }
+
+    // =========================================================================
+    // Wire All Interactive Controls on Load
+    // =========================================================================
+    window.addEventListener('load', () => {
+      initMainThree();
+      initElecCharts();
+      initStlThree();
+      updateKPIs();
+      animateMain();
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          state.activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          ['stingray', 'elec', 'stl', 'mc'].forEach((t) => {
+            document.getElementById('panel-' + t).classList.toggle('hidden', t !== target);
+          });
+          if (target === 'elec') updateElecCharts(computePhysics());
+          if (target === 'mc') runMonteCarlo();
+          if (target === 'stl' && stlRenderer) {
+            const sc = document.getElementById('stl-three-container');
+            stlCamera.aspect = sc.clientWidth / sc.clientHeight;
+            stlCamera.updateProjectionMatrix();
+            stlRenderer.setSize(sc.clientWidth, sc.clientHeight);
+          }
+        });
+      });
+
+      document.getElementById('inp-u').addEventListener('input', (e) => {
+        state.U = parseFloat(e.target.value);
+        document.getElementById('lbl-u').textContent = fmtTR(state.U, 2) + ' m/s';
+        updateKPIs();
+      });
+      document.getElementById('inp-st').addEventListener('input', (e) => {
+        state.St = parseFloat(e.target.value);
+        document.getElementById('lbl-st').textContent = fmtTR(state.St, 2) + (state.St >= 0.2 && state.St <= 0.4 ? ' (Optimum LEV)' : '');
+        updateKPIs();
+      });
+      document.getElementById('inp-rl').addEventListener('input', (e) => {
+        state.RL_kOhm = parseFloat(e.target.value);
+        document.getElementById('lbl-rl').textContent = fmtTR(state.RL_kOhm, 1) + ' kΩ';
+        updateKPIs();
+      });
+      document.getElementById('sel-mode').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        updateKPIs();
+      });
+      document.getElementById('sel-rect').addEventListener('change', (e) => {
+        state.rectifier = e.target.value;
+        updateKPIs();
+      });
+      document.getElementById('inp-explode').addEventListener('input', (e) => {
+        state.explode = parseInt(e.target.value, 10);
+        document.getElementById('lbl-explode').textContent = '%' + state.explode;
+      });
+      document.getElementById('inp-cut').addEventListener('input', (e) => {
+        const v = parseInt(e.target.value, 10);
+        state.cutOpacity = v / 100.0;
+        document.getElementById('lbl-cut').textContent = '%' + v;
+      });
+      document.getElementById('btn-toggle-play').addEventListener('click', (e) => {
+        state.playing = !state.playing;
+        e.target.textContent = state.playing ? 'Duraklat' : 'Devam Et';
+      });
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        camTheta = -0.85; camPhi = 0.52; camDist = 470;
+        showToast('3B kamera açısı sıfırlandı.');
+      });
+      document.getElementById('btn-opt-match').addEventListener('click', () => {
+        const p = computePhysics();
+        state.RL_kOhm = Math.min(150, Math.max(0.5, Number(p.R_opt_kOhm.toFixed(1))));
+        document.getElementById('inp-rl').value = state.RL_kOhm;
+        document.getElementById('lbl-rl').textContent = fmtTR(state.RL_kOhm, 1) + ' kΩ';
+        updateKPIs();
+        showToast('Yük direnci R_opt = ' + fmtTR(p.R_opt_kOhm, 2) + ' kΩ değerine eşlendi!');
+      });
+
+      document.getElementById('btn-export-csv1').addEventListener('click', exportExperimentCsv);
+      document.getElementById('btn-export-csv2').addEventListener('click', exportExperimentCsv);
+
+      // STL Tunnel listeners
+      document.getElementById('btn-preset-wing').addEventListener('click', () => loadPresetStl('wing'));
+      document.getElementById('btn-preset-hull').addEventListener('click', () => loadPresetStl('hull'));
+      document.getElementById('btn-preset-foil').addEventListener('click', () => loadPresetStl('foil'));
+      document.getElementById('inp-stl-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const geo = parseStlBuffer(ev.target.result);
+            setStlGeometry(geo, file.name, null);
+            showToast(file.name + ' başarıyla 3B su tüneline yüklendi!');
+          } catch (err) {
+            showToast('STL okuma hatası: Lütfen geçerli bir Binary/ASCII .STL seçin.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+      document.getElementById('sel-fluid').addEventListener('change', (e) => {
+        state.stlFluidRho = parseFloat(e.target.value);
+        updateStlMetrics();
+      });
+      document.getElementById('inp-stl-u').addEventListener('input', (e) => {
+        state.stlU = parseFloat(e.target.value);
+        document.getElementById('lbl-stl-u').textContent = fmtTR(state.stlU, 2) + ' m/s';
+        updateStlMetrics();
+      });
+      document.getElementById('inp-aoa').addEventListener('input', (e) => {
+        state.stlAoA = parseFloat(e.target.value);
+        document.getElementById('lbl-aoa').textContent = state.stlAoA + '°';
+        updateStlMetrics();
+      });
+
+      // Monte Carlo & OpenFOAM listeners
+      document.getElementById('btn-run-mc').addEventListener('click', () => {
+        runMonteCarlo();
+        showToast('Monte Carlo GUM belirsizlik dağılımı güncellendi.');
+      });
+      document.getElementById('btn-dl-foam').addEventListener('click', () => {
+        const content = document.getElementById('openfoam-box').textContent;
+        downloadBlob('OpenFOAM_PiezoWattoz_pimpleFoam_U_Dict.txt', content, 'text/plain;charset=utf-8');
+      });
+      document.getElementById('btn-copy-foam').addEventListener('click', () => {
+        const txt = document.getElementById('openfoam-box').textContent;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast('OpenFOAM sözlüğü panoya kopyalandı.')).catch(() => fallbackCopy(txt));
+          } else {
+            fallbackCopy(txt);
+          }
+        } catch (err) {
+          fallbackCopy(txt);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Panoya kopyalandı.'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  </script>
+</body>
+</html>
